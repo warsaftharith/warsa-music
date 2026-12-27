@@ -18,8 +18,8 @@ The application uses a modular architecture to make future development, maintena
 
 | Description       | Link                                      |
 | ----------------- | ----------------------------------------- |
-| Live Application  | [View Demo](YOUR_DEMO_LINK)               |
-| GitHub Repository | [View Repository](YOUR_GITHUB_REPOSITORY) |
+| Live Application  | [View Demo](https://warsaftharith.github.io/warsa-music/)               |
+| GitHub Repository | [View Repository](https://github.com/warsaftharith/warsa-music) |
 
 ## Features
 
