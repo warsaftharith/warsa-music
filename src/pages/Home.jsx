@@ -67,7 +67,7 @@ export default function Home({
           className="mb-3 text-[11px] font-semibold uppercase tracking-[0.25em]"
           style={accentStyle}
         >
-          YOUR PERSONAL MUSIC SPACE
+          WARSA PERSONAL MUSIC SPACE
         </p>
 
         <h1
@@ -282,7 +282,7 @@ export default function Home({
               className="text-lg font-semibold"
               style={accentStyle}
             >
-              Your Music
+              My Music
             </h2>
 
             <p className="mt-1 text-xs text-zinc-500">
@@ -386,7 +386,7 @@ export default function Home({
               className="text-sm font-semibold"
               style={accentStyle}
             >
-              Your listening journey
+              Comming soon
             </h3>
 
             <p className="mt-1 text-xs text-zinc-500">
