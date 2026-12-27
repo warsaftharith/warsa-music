@@ -8,6 +8,8 @@ import {
   Info,
   HandCoins,
   ExternalLink,
+  MessageSquareText,
+  Mail,
 } from "lucide-react";
 
 import AboutModal, { appInfo } from "./components/AboutModal";
@@ -30,6 +32,8 @@ const colorNames = {
   "#a855f7": "Purple",
 };
 
+const contactEmail = "warsadeveloper@yahoo.com";
+
 export default function SettingsPage({
   settings,
   onAccentColorChange,
@@ -39,6 +43,16 @@ export default function SettingsPage({
   const accentStyle = {
     color: "var(--accent-color)",
   };
+
+  const feedbackSubject = encodeURIComponent(
+    "Feedback & Suggestions - Warsa Music"
+  );
+
+  const feedbackBody = encodeURIComponent(
+    "Halo Warsa,\n\nSaya ingin memberikan masukan untuk Warsa Music.\n\nJenis masukan: \nPengalaman menggunakan aplikasi: \nSaran atau laporan: \n\nTerima kasih."
+  );
+
+  const feedbackLink = `mailto:${contactEmail}?subject=${feedbackSubject}&body=${feedbackBody}`;
 
   return (
     <section className="space-y-7">
@@ -239,6 +253,72 @@ export default function SettingsPage({
 
             <p className="mt-1 text-xs text-zinc-500">
               Enjoying the music? Support this project with a donation.
+            </p>
+          </div>
+        </div>
+
+        <ExternalLink
+          size={19}
+          className="shrink-0 text-zinc-500 transition-colors group-hover:text-white"
+        />
+      </a>
+
+      {/* Feedback & Suggestions */}
+      <a
+        href={feedbackLink}
+        className="group flex items-center justify-between gap-4 rounded-2xl border border-white/[0.06] bg-[#19191f] p-5 transition-all duration-200 hover:border-white/20 hover:bg-white/[0.04]"
+      >
+        <div className="flex items-center gap-4">
+          <div
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.05]"
+            style={accentStyle}
+          >
+            <MessageSquareText size={21} />
+          </div>
+
+          <div>
+            <h3
+              className="text-sm font-semibold"
+              style={accentStyle}
+            >
+              Feedback & Suggestions
+            </h3>
+
+            <p className="mt-1 text-xs text-zinc-500">
+              Share your experience, report bugs, or suggest improvements.
+            </p>
+          </div>
+        </div>
+
+        <ExternalLink
+          size={19}
+          className="shrink-0 text-zinc-500 transition-colors group-hover:text-white"
+        />
+      </a>
+
+      {/* Contact Developer */}
+      <a
+        href={`mailto:${contactEmail}`}
+        className="group flex items-center justify-between gap-4 rounded-2xl border border-white/[0.06] bg-[#19191f] p-5 transition-all duration-200 hover:border-white/20 hover:bg-white/[0.04]"
+      >
+        <div className="flex items-center gap-4">
+          <div
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.05]"
+            style={accentStyle}
+          >
+            <Mail size={21} />
+          </div>
+
+          <div className="min-w-0">
+            <h3
+              className="text-sm font-semibold"
+              style={accentStyle}
+            >
+              Contact Developer
+            </h3>
+
+            <p className="mt-1 break-all text-xs text-zinc-500">
+              {contactEmail}
             </p>
           </div>
         </div>
