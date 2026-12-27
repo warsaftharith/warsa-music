@@ -238,7 +238,7 @@ All music, artwork, and other media used in the application should be owned, lic
 Fullstack Developer & UI/UX Designer
 
 - GitHub: [@warsaftharith](https://github.com/warsaftharith)
-- Portfolio: [Visit Portfolio](YOUR_PORTFOLIO_LINK)
+- Portfolio: [Visit Portfolio](https://portofolio-warsa.my.id)
 
 ---
 
