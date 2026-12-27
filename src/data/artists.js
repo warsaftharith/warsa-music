@@ -1,27 +1,26 @@
-
 const artists = [
   {
     id: "dongker",
     name: "Dongker",
-    image: "/artists/dongker.jpg",
+    image: `${import.meta.env.BASE_URL}artists/dongker.jpg`,
     bio: "Indonesian music artist.",
   },
   {
     id: "lana-del-rey",
     name: "Lana Del Rey",
-    image: "/artists/lana-del-rey.jpg",
-    bio: "Indonesian singer and songwriter.",
+    image: `${import.meta.env.BASE_URL}artists/lana-del-rey.jpg`,
+    bio: "Singer and songwriter.",
   },
   {
     id: "tip-x",
     name: "tip-x",
-    image: "/artists/tipx-selamat-jalan.jpg",
-    bio: "Your favorite music artist.",
+    image: `${import.meta.env.BASE_URL}artists/tipx-selamat-jalan.jpg`,
+    bio: "Indonesian music artist.",
   },
   {
     id: "artist-ketiga",
     name: "Artist Ketiga",
-    image: "/artists/artist-ketiga.jpg",
+    image: `${import.meta.env.BASE_URL}artists/artist-ketiga.jpg`,
     bio: "Your favorite music artist.",
   },
 ];
