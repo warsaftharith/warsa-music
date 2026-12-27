@@ -1,0 +1,405 @@
+
+import { useEffect, useState } from "react";
+
+import {
+  Play,
+  ArrowUpRight,
+  Clock3,
+  Music2,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+
+import AddToPlaylistMenu from "../components/AddToPlaylistMenu";
+import { artists } from "../data/artists";
+
+export default function Home({
+  tracks = [],
+  onPlay,
+  playlists = [],
+  onAddTrackToPlaylist,
+  onCreatePlaylist,
+  onOpenArtist,
+}) {
+  const accentStyle = {
+    color: "var(--accent-color)",
+  };
+
+  const slides = tracks.filter((track) => track.cover);
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    if (slides.length <= 1) return;
+
+    const timer = setInterval(() => {
+      setActiveSlide((current) => (current + 1) % slides.length);
+    }, 4000);
+
+    return () => clearInterval(timer);
+  }, [slides.length]);
+
+  useEffect(() => {
+    setActiveSlide(0);
+  }, [slides.length]);
+
+  const nextSlide = () => {
+    if (slides.length > 1) {
+      setActiveSlide((current) => (current + 1) % slides.length);
+    }
+  };
+
+  const prevSlide = () => {
+    if (slides.length > 1) {
+      setActiveSlide((current) =>
+        (current - 1 + slides.length) % slides.length
+      );
+    }
+  };
+
+  const featuredTrack = slides[activeSlide];
+
+  return (
+    <div className="space-y-10 pb-10">
+
+      {/* Welcome */}
+      <section className="pt-4">
+        <p
+          className="mb-3 text-[11px] font-semibold uppercase tracking-[0.25em]"
+          style={accentStyle}
+        >
+          YOUR PERSONAL MUSIC SPACE
+        </p>
+
+        <h1
+          className="text-3xl font-bold tracking-tight md:text-4xl"
+          style={accentStyle}
+        >
+          Find your rhythm.
+        </h1>
+
+        <p className="mt-3 text-sm text-zinc-400">
+          Every moment deserves its own soundtrack.
+        </p>
+      </section>
+
+      {/* Featured Collection */}
+      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#242424] via-[#151515] to-[#0b0b0b] p-6 md:p-9">
+
+        <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/[0.04] blur-3xl" />
+
+        <div className="relative z-10 grid items-center gap-8 md:grid-cols-2">
+
+          {/* Featured Text */}
+          <div className="max-w-xl">
+            <span
+              className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[10px] font-semibold tracking-[0.18em]"
+              style={accentStyle}
+            >
+              FEATURED COLLECTION
+            </span>
+
+            <h2
+              className="mt-7 text-3xl font-bold leading-tight md:text-5xl"
+              style={accentStyle}
+            >
+              Midnight
+              <br />
+              Sessions.
+            </h2>
+
+            <p className="mt-4 max-w-sm text-sm leading-6 text-zinc-400">
+              A carefully selected soundtrack for quiet nights,
+              deep thoughts, and everything in between.
+            </p>
+
+            <button
+              onClick={() => tracks[0] && onPlay(tracks[0])}
+              disabled={!tracks.length}
+              className="mt-7 inline-flex items-center gap-3 rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-zinc-300 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Play size={17} fill="currentColor" />
+              Start Listening
+            </button>
+          </div>
+
+          {/* Album Slider */}
+          <div className="relative">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
+
+              {featuredTrack ? (
+                <>
+                  <img
+                    key={featuredTrack.id}
+                    src={featuredTrack.cover}
+                    alt={featuredTrack.album || featuredTrack.title}
+                    className="absolute inset-0 h-full w-full animate-[albumFade_700ms_ease] object-cover"
+                  />
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
+
+                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
+                    <div className="min-w-0">
+                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/60">
+                        NOW IN YOUR COLLECTION
+                      </p>
+
+                      <h3
+                        className="truncate text-lg font-bold md:text-xl"
+                        style={accentStyle}
+                      >
+                        {featuredTrack.title}
+                      </h3>
+
+                      <p className="mt-1 truncate text-xs text-zinc-300">
+                        {featuredTrack.artist}
+                      </p>
+                    </div>
+
+                    <button
+                      onClick={() => onPlay(featuredTrack)}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-black transition hover:scale-105 hover:bg-zinc-300"
+                      aria-label={`Play ${featuredTrack.title}`}
+                    >
+                      <Play size={19} fill="currentColor" />
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="flex h-full flex-col items-center justify-center text-zinc-500">
+                  <Music2 size={48} />
+                  <p className="mt-3 text-xs">
+                    Your album artwork will appear here
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Slider Controls */}
+            {slides.length > 1 && (
+              <div className="mt-4 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  {slides.map((slide, index) => (
+                    <button
+                      key={slide.id}
+                      onClick={() => setActiveSlide(index)}
+                      aria-label={`Go to slide ${index + 1}`}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        activeSlide === index
+                          ? "w-7"
+                          : "w-1.5 bg-white/30 hover:bg-white/60"
+                      }`}
+                      style={
+                        activeSlide === index
+                          ? { backgroundColor: "var(--accent-color)" }
+                          : undefined
+                      }
+                    />
+                  ))}
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    onClick={prevSlide}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white transition hover:bg-white/15"
+                    aria-label="Previous album"
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+
+                  <button
+                    onClick={nextSlide}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white transition hover:bg-white/15"
+                    aria-label="Next album"
+                  >
+                    <ChevronRight size={18} />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Popular Artists */}
+      <section>
+        <div className="mb-5">
+          <h2
+            className="text-lg font-semibold"
+            style={accentStyle}
+          >
+            Popular Artists
+          </h2>
+
+          <p className="mt-1 text-xs text-zinc-500">
+            Discover artists in your collection
+          </p>
+        </div>
+
+        <div className="flex gap-6 overflow-x-auto pb-3">
+          {artists.map((artist) => {
+            const artistHasTracks = tracks.some((track) =>
+              track.artistIds?.includes(artist.id)
+            );
+
+            if (!artistHasTracks) return null;
+
+            return (
+              <button
+                key={artist.id}
+                onClick={() => onOpenArtist?.(artist.id)}
+                className="group flex w-24 shrink-0 flex-col items-center text-center"
+              >
+                <div className="mb-3 aspect-square w-24 overflow-hidden rounded-full border border-white/10 bg-[#202020] transition duration-300 group-hover:border-white/40 group-hover:scale-105">
+                  <img
+                    src={artist.image}
+                    alt={artist.name}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+
+                <h3
+                  className="w-full truncate text-sm font-semibold"
+                  style={accentStyle}
+                >
+                  {artist.name}
+                </h3>
+
+                <p className="mt-1 text-[11px] text-zinc-500">
+                  Artist
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Your Music */}
+      <section>
+        <div className="mb-5 flex items-center justify-between">
+          <div>
+            <h2
+              className="text-lg font-semibold"
+              style={accentStyle}
+            >
+              Your Music
+            </h2>
+
+            <p className="mt-1 text-xs text-zinc-500">
+              Music available in your collection
+            </p>
+          </div>
+
+          <span className="text-xs text-zinc-500">
+            {tracks.length} tracks
+          </span>
+        </div>
+
+        {tracks.length > 0 ? (
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {tracks.map((track) => (
+              <article
+                key={track.id}
+                className="group rounded-2xl border border-white/[0.07] bg-white/[0.035] p-3 backdrop-blur-xl transition-colors duration-300 hover:border-white/20 hover:bg-white/[0.07]"
+              >
+                <div className="relative mb-4 aspect-square overflow-hidden rounded-xl bg-gradient-to-br from-[#303030] to-[#111111]">
+                  <div className="absolute right-2 top-2 z-10">
+                    <AddToPlaylistMenu
+                      track={track}
+                      playlists={playlists}
+                      onAddTrackToPlaylist={onAddTrackToPlaylist}
+                      onCreatePlaylist={onCreatePlaylist}
+                    />
+                  </div>
+
+                  {track.cover ? (
+                    <img
+                      src={track.cover}
+                      alt={track.album || track.title}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center">
+                      <Music2
+                        size={42}
+                        className="text-zinc-500"
+                      />
+                    </div>
+                  )}
+
+                  <button
+                    onClick={() => onPlay(track)}
+                    className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white text-black opacity-0 transition-opacity duration-200 hover:bg-zinc-300 group-hover:opacity-100"
+                    aria-label={`Play ${track.title}`}
+                  >
+                    <Play size={19} fill="currentColor" />
+                  </button>
+                </div>
+
+                <h3
+                  className="truncate text-sm font-semibold transition group-hover:text-[var(--accent-color)]"
+                  style={accentStyle}
+                >
+                  {track.title}
+                </h3>
+
+                <p className="mt-1 truncate text-xs text-zinc-500">
+                  {track.artist}
+                </p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.025] px-5 py-12 text-center backdrop-blur-xl">
+            <Music2
+              className="mx-auto mb-4"
+              style={accentStyle}
+              size={32}
+            />
+
+            <h3
+              className="text-sm font-semibold"
+              style={accentStyle}
+            >
+              Your collection is waiting
+            </h3>
+
+            <p className="mt-2 text-xs text-zinc-500">
+              Add your MP3 files to start building your music library.
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* Collection Information */}
+      <section className="glass-panel rounded-2xl p-5">
+        <div className="flex items-center gap-3">
+          <div
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]"
+            style={accentStyle}
+          >
+            <Clock3 size={21} />
+          </div>
+
+          <div className="flex-1">
+            <h3
+              className="text-sm font-semibold"
+              style={accentStyle}
+            >
+              Your listening journey
+            </h3>
+
+            <p className="mt-1 text-xs text-zinc-500">
+              Keep your favorite music close.
+            </p>
+          </div>
+
+          <ArrowUpRight
+            style={accentStyle}
+            size={19}
+          />
+        </div>
+      </section>
+    </div>
+  );
+}
