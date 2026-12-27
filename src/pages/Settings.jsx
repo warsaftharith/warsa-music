@@ -1,5 +1,16 @@
 
-import { Palette, Check, Music2, Info } from "lucide-react";
+import { useState } from "react";
+
+import {
+  Palette,
+  Check,
+  Music2,
+  Info,
+  HandCoins,
+  ExternalLink,
+} from "lucide-react";
+
+import AboutModal, { appInfo } from "./components/AboutModal";
 
 const accentColors = [
   "#ffffff",
@@ -23,6 +34,8 @@ export default function SettingsPage({
   settings,
   onAccentColorChange,
 }) {
+  const [showAbout, setShowAbout] = useState(false);
+
   const accentStyle = {
     color: "var(--accent-color)",
   };
@@ -164,26 +177,85 @@ export default function SettingsPage({
         </div>
       </div>
 
-      {/* About */}
-      <div className="flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-[#19191f] p-5">
-        <Info
-          size={21}
-          style={accentStyle}
-        />
+      {/* About Warsa */}
+      <button
+        type="button"
+        onClick={() => setShowAbout(true)}
+        className="group flex w-full items-center justify-between gap-4 rounded-2xl border border-white/[0.06] bg-[#19191f] p-5 text-left transition hover:border-white/20 hover:bg-white/[0.04]"
+      >
+        <div className="flex items-center gap-4">
+          <Info
+            size={21}
+            style={accentStyle}
+          />
 
-        <div>
-          <h3
-            className="text-sm font-semibold"
+          <div>
+            <h3
+              className="text-sm font-semibold"
+              style={accentStyle}
+            >
+              About Warsa
+            </h3>
+
+            <p className="mt-1 text-xs text-zinc-500">
+              About the application, developer, and updates.
+            </p>
+
+            <p className="mt-2 text-[11px] text-zinc-600">
+              Version {appInfo.version}
+            </p>
+          </div>
+        </div>
+
+        <ExternalLink
+          size={19}
+          className="shrink-0 text-zinc-500 transition group-hover:text-white"
+        />
+      </button>
+
+      {/* Support / Donate */}
+      <a
+        href="https://sociabuzz.com/warsa"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Support Warsa Music through Sociabuzz"
+        className="group flex items-center justify-between gap-4 rounded-2xl border border-white/[0.06] bg-[#19191f] p-5 transition-all duration-200 hover:border-white/20 hover:bg-white/[0.04]"
+      >
+        <div className="flex items-center gap-4">
+          <div
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.05]"
             style={accentStyle}
           >
-            About Warsa
-          </h3>
+            <HandCoins size={21} />
+          </div>
 
-          <p className="mt-1 text-xs text-zinc-500">
-            Personal music streaming experience.
-          </p>
+          <div>
+            <h3
+              className="text-sm font-semibold"
+              style={accentStyle}
+            >
+              Support Warsa Music
+            </h3>
+
+            <p className="mt-1 text-xs text-zinc-500">
+              Enjoying the music? Support this project with a donation.
+            </p>
+          </div>
         </div>
-      </div>
+
+        <ExternalLink
+          size={19}
+          className="shrink-0 text-zinc-500 transition-colors group-hover:text-white"
+        />
+      </a>
+
+      {/* About Modal */}
+      {showAbout && (
+        <AboutModal
+          onClose={() => setShowAbout(false)}
+          accentStyle={accentStyle}
+        />
+      )}
     </section>
   );
 }
