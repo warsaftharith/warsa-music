@@ -28,7 +28,7 @@ export default function MainLayout({
 
   return (
     <div
-      className={`flex h-screen overflow-hidden transition-colors duration-300 ${
+      className={`flex h-[100dvh] overflow-hidden transition-colors duration-300 ${
         isLight
           ? "bg-[#f5f5f5] text-[#171717]"
           : "bg-[#101014] text-white"
@@ -49,7 +49,8 @@ export default function MainLayout({
 
       {/* Main Content */}
       <main
-        className={`min-w-0 flex-1 overflow-y-auto px-5 pb-32 transition-colors duration-300 md:px-8 ${
+        id="main-scroll-container"
+        className={`min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-32 transition-colors duration-300 md:px-8 ${
           isLight ? "bg-[#f5f5f5]" : "bg-[#101014]"
         }`}
       >

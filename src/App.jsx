@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Music2, X } from "lucide-react";
 
 // Layout
@@ -50,6 +50,34 @@ export default function App() {
   // Create Playlist Modal State
   const [showCreatePlaylist, setShowCreatePlaylist] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState("");
+
+  // Preserve main content scroll position while modal is open
+  const mainScrollPosition = useRef(0);
+
+  useEffect(() => {
+    if (!showCreatePlaylist) return;
+
+    const main = document.getElementById("main-scroll-container");
+
+    if (!main) return;
+
+    // Save current scroll position
+    mainScrollPosition.current = main.scrollTop;
+
+    // Prevent background content from scrolling
+    const previousOverflow = main.style.overflowY;
+    main.style.overflowY = "hidden";
+
+    return () => {
+      // Restore previous scroll behavior
+      main.style.overflowY = previousOverflow;
+
+      // Restore scroll position after modal closes
+      requestAnimationFrame(() => {
+        main.scrollTop = mainScrollPosition.current;
+      });
+    };
+  }, [showCreatePlaylist]);
 
   // Music Player Hook
   const {
@@ -102,6 +130,9 @@ export default function App() {
 
   // Close Create Playlist Modal
   function closeCreatePlaylist() {
+    // Dismiss keyboard before closing modal
+    document.getElementById("playlist-name")?.blur();
+
     setShowCreatePlaylist(false);
     setNewPlaylistName("");
   }
@@ -284,7 +315,11 @@ export default function App() {
       {/* Create Playlist Modal */}
       {showCreatePlaylist && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4 backdrop-blur-md"
+          className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto overscroll-contain bg-black/70 px-4 backdrop-blur-md sm:items-center"
+          style={{
+            paddingTop: "max(24px, env(safe-area-inset-top))",
+            paddingBottom: "max(24px, env(safe-area-inset-bottom))",
+          }}
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               closeCreatePlaylist();
@@ -295,7 +330,7 @@ export default function App() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-playlist-title"
-            className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-[#181818] p-6 shadow-2xl"
+            className="relative mt-0 mb-4 w-full max-w-md shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-[#181818] p-6 shadow-2xl sm:my-auto"
           >
             {/* Close Button */}
             <button
@@ -341,7 +376,6 @@ export default function App() {
 
                 <input
                   id="playlist-name"
-                  autoFocus
                   type="text"
                   value={newPlaylistName}
                   onChange={(event) =>
