@@ -15,15 +15,18 @@ import {
   Clock3,
   Sparkles,
   CalendarDays,
+  Search,
+  UserRound,
+  LayoutList,
 } from "lucide-react";
 
 // Application Information
 export const appInfo = {
   name: "Warsa Music",
-  version: "1.0.0",
+  version: "1.1.0",
   developer: "Warsa",
   description:
-    "Your Personal Music Space. A personal music streaming experience designed to make listening to music simple and enjoyable.",
+    "Your Personal Music Space. A personalized music streaming experience designed to make listening simple and enjoyable—completely ad-free.",
 };
 
 // Technologies
@@ -44,19 +47,34 @@ const features = [
       "Play, pause, skip, shuffle, repeat, and control playback speed.",
   },
   {
+    icon: Search,
+    title: "Smart Music Search",
+    description:
+      "Search for your favorite songs, artists, and albums in one place.",
+  },
+  {
+    icon: UserRound,
+    title: "Artist Collection",
+    description:
+      "Explore artists, view their profiles, and discover their music.",
+  },
+  {
     icon: ListMusic,
     title: "Personal Playlists",
-    description: "Create and manage your own music playlists.",
+    description:
+      "Create and manage your own music playlists.",
   },
   {
     icon: Heart,
     title: "Favorite Songs",
-    description: "Save your favorite tracks and access them easily.",
+    description:
+      "Save your favorite tracks and access them easily.",
   },
   {
     icon: Clock3,
     title: "Listening History",
-    description: "Keep track of your recently played music.",
+    description:
+      "Keep track of your recently played music.",
   },
   {
     icon: Smartphone,
@@ -75,8 +93,19 @@ const features = [
 // Application Updates
 const updates = [
   {
+    version: "1.1.0",
+    date: "29 December 2026",
+    items: [
+      "Improved music search to support both songs and artists.",
+      "Added artist profile images to search results.",
+      "Added direct navigation to artist pages from search results.",
+      "Redesigned Discover with a clean vertical music list.",
+      "Improved search result layout and information display.",
+    ],
+  },
+  {
     version: "1.0.0",
-    date: "Initial Release",
+    date: "Initial Release- 26 December 2026",
     items: [
       "Initial Warsa Music application release.",
       "Music player with playback controls.",
@@ -166,6 +195,7 @@ export default function AboutModal({ onClose, accentStyle }) {
 
         {/* Modal Content */}
         <div className="max-h-[55vh] space-y-7 overflow-y-auto p-6">
+
           {/* Application Information */}
           <section>
             <h3
@@ -194,7 +224,7 @@ export default function AboutModal({ onClose, accentStyle }) {
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-zinc-500">Last Updated</span>
                 <span className="text-right font-medium text-zinc-200">
-                  28 Desember 2026, 23:45 WITA
+                  29 December 2026
                 </span>
               </div>
 

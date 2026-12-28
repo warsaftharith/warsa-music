@@ -1,80 +1,174 @@
 
-import { Music2 } from "lucide-react";
+import { Music2, Play, Search, UserRound } from "lucide-react";
 
-export default function Discover({ tracks, onPlay }) {
+export default function Discover({
+  tracks,
+  artists = [],
+  searchQuery = "",
+  onPlay,
+  onOpenArtist,
+}) {
   const accentStyle = {
     color: "var(--accent-color)",
   };
 
+  const hasSearch = searchQuery.trim().length > 0;
+  const hasResults = tracks.length > 0 || artists.length > 0;
+
   return (
-    <section className="space-y-6">
+    <section className="space-y-8">
+
       {/* Header */}
       <div>
         <h1
           className="text-3xl font-bold"
           style={accentStyle}
         >
-          Discover
+          {hasSearch ? "Search Results" : "Discover"}
         </h1>
 
         <p className="mt-2 text-sm text-zinc-500">
-          Find something that matches your mood.
+          {hasSearch
+            ? `Showing results for "${searchQuery}"`
+            : "Find something that matches your mood."}
         </p>
       </div>
 
-      {/* Track Collection */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {tracks.map((track) => (
-          <button
-            key={track.id}
-            onClick={() => onPlay(track)}
-            className="group rounded-2xl border border-white/[0.05] bg-[#19191f] p-4 text-left transition hover:bg-[#25252e]"
-          >
-            {/* Cover */}
-            <div className="mb-3 flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-white/[0.04]">
-              {track.cover ? (
-                <img
-                  src={track.cover}
-                  alt={track.title}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <Music2
-                  size={35}
-                  className="text-zinc-400 transition group-hover:text-[var(--accent-color)]"
-                />
-              )}
-            </div>
+      {/* Artist Results */}
+      {hasSearch && artists.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-white">
+              Artists
+            </h2>
 
-            {/* Track Information */}
-            <p
-              className="truncate text-sm font-semibold transition group-hover:text-[var(--accent-color)]"
-              style={accentStyle}
-            >
-              {track.title}
-            </p>
+            <span className="text-xs text-zinc-500">
+              {artists.length} artists
+            </span>
+          </div>
 
-            <p className="mt-1 truncate text-xs text-zinc-500">
-              {track.artist}
-            </p>
-          </button>
-        ))}
+          <div className="divide-y divide-white/[0.05]">
+            {artists.map((artist) => (
+              <button
+                key={artist.id}
+                onClick={() => onOpenArtist?.(artist.id)}
+                className="group flex w-full items-center gap-4 rounded-xl px-3 py-3 text-left transition hover:bg-white/[0.05]"
+              >
+                {/* Artist Image */}
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-white/[0.06]">
+                  {artist.image ? (
+                    <img
+                      src={`${import.meta.env.BASE_URL}${artist.image}`}
+                      alt={artist.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center">
+                      <UserRound
+                        size={25}
+                        className="text-zinc-500"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Artist Information */}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-white transition group-hover:text-[var(--accent-color)]">
+                    {artist.name}
+                  </p>
+
+                  <p className="mt-1 text-xs text-zinc-500">
+                    Artist
+                  </p>
+                </div>
+
+                <span className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-zinc-400 transition group-hover:border-[var(--accent-color)] group-hover:text-[var(--accent-color)]">
+                  View
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Track Results */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-white">
+            {hasSearch ? "Songs" : "All Music"}
+          </h2>
+
+          <span className="text-xs text-zinc-500">
+            {tracks.length} songs
+          </span>
+        </div>
+
+        {tracks.length > 0 && (
+          <div className="divide-y divide-white/[0.05]">
+            {tracks.map((track) => (
+              <button
+                key={track.id}
+                onClick={() => onPlay(track)}
+                className="group flex w-full items-center gap-4 rounded-xl px-3 py-3 text-left transition hover:bg-white/[0.05]"
+              >
+                {/* Cover */}
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-white/[0.06]">
+                  {track.cover ? (
+                    <img
+                      src={track.cover}
+                      alt={track.title}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center">
+                      <Music2
+                        size={25}
+                        className="text-zinc-500"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Track Information */}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-white transition group-hover:text-[var(--accent-color)]">
+                    {track.title}
+                  </p>
+
+                  <p className="mt-1 truncate text-xs text-zinc-500">
+                    {track.artist}
+                  </p>
+                </div>
+
+                {/* Play Button */}
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-500 transition group-hover:bg-[var(--accent-color)] group-hover:text-black">
+                  <Play size={17} fill="currentColor" />
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Empty State */}
-      {tracks.length === 0 && (
-        <div className="rounded-xl bg-white/[0.03] p-8 text-center">
-          <Music2
-            size={30}
-            className="mx-auto mb-3"
-            style={accentStyle}
+      {!hasResults && (
+        <div className="rounded-2xl border border-white/[0.05] bg-white/[0.02] px-6 py-12 text-center">
+          <Search
+            size={32}
+            className="mx-auto mb-4 text-zinc-600"
           />
 
-          <p className="text-sm text-zinc-500">
-            No music found.
+          <p className="text-sm font-medium text-white">
+            No results found
+          </p>
+
+          <p className="mt-2 text-xs text-zinc-500">
+            Try searching with another artist or song name.
           </p>
         </div>
       )}
+
     </section>
   );
 }

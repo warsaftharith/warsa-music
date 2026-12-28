@@ -91,13 +91,6 @@ export default function Home({
 
           {/* Featured Text */}
           <div className="max-w-xl">
-            <span
-              className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[10px] font-semibold tracking-[0.18em]"
-              style={accentStyle}
-            >
-              FEATURED COLLECTION
-            </span>
-
             <h2
               className="mt-7 text-3xl font-bold leading-tight md:text-5xl"
               style={accentStyle}

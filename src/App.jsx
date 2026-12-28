@@ -102,18 +102,29 @@ export default function App() {
     addTrackToPlaylist,
   } = usePlaylists();
 
-  // Search Music
-  const filteredTracks = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
+    // Search Music
+    const filteredTracks = useMemo(() => {
+      const keyword = search.trim().toLowerCase();
 
-    if (!keyword) return tracks;
+      if (!keyword) return tracks;
 
-    return tracks.filter((track) =>
-      [track.title, track.artist, track.album]
-        .filter(Boolean)
-        .some((value) => value.toLowerCase().includes(keyword))
-    );
-  }, [search]);
+      return tracks.filter((track) =>
+        [track.title, track.artist, track.album]
+          .filter(Boolean)
+          .some((value) => value.toLowerCase().includes(keyword))
+      );
+    }, [search]);
+
+    // Search Artists
+    const filteredArtists = useMemo(() => {
+      const keyword = search.trim().toLowerCase();
+
+      if (!keyword) return [];
+
+      return artists.filter((artist) =>
+        artist.name.toLowerCase().includes(keyword)
+      );
+    }, [search]);
 
   // Favorite Status
   const currentFavorite = isFavorite(currentTrack?.id);
@@ -188,7 +199,13 @@ export default function App() {
       return (
         <DiscoverPage
           tracks={filteredTracks}
+          artists={filteredArtists}
+          searchQuery={search}
           onPlay={playTrack}
+          onOpenArtist={(artistId) => {
+            setSearch("");
+            setActivePage(`artist-${artistId}`);
+          }}
         />
       );
     }
