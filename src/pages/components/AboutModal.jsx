@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import {
   Palette,
@@ -17,7 +17,7 @@ import {
   CalendarDays,
   Search,
   UserRound,
-  LayoutList,
+  ChevronDown,
 } from "lucide-react";
 
 // Application Information
@@ -105,7 +105,7 @@ const updates = [
   },
   {
     version: "1.0.0",
-    date: "Initial Release- 26 December 2026",
+    date: "Initial Release - 26 December 2026",
     items: [
       "Initial Warsa Music application release.",
       "Music player with playback controls.",
@@ -120,6 +120,8 @@ const updates = [
 ];
 
 export default function AboutModal({ onClose, accentStyle }) {
+  const [expandedVersion, setExpandedVersion] = useState(null);
+
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
 
@@ -137,6 +139,12 @@ export default function AboutModal({ onClose, accentStyle }) {
       document.body.style.overflow = previousOverflow;
     };
   }, [onClose]);
+
+  function toggleVersion(version) {
+    setExpandedVersion((current) =>
+      current === version ? null : version
+    );
+  }
 
   return (
     <div
@@ -335,39 +343,65 @@ export default function AboutModal({ onClose, accentStyle }) {
               What's New
             </h3>
 
-            <div className="space-y-4">
-              {updates.map((update) => (
-                <div
-                  key={update.version}
-                  className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-4"
-                >
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <span className="text-sm font-semibold text-zinc-200">
-                      Version {update.version}
-                    </span>
+            <div className="space-y-2">
+              {updates.map((update) => {
+                const isExpanded =
+                  expandedVersion === update.version;
 
-                    <span className="text-xs text-zinc-500">
-                      {update.date}
-                    </span>
+                return (
+                  <div
+                    key={update.version}
+                    className="overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.025]"
+                  >
+                    {/* Version Header */}
+                    <button
+                      type="button"
+                      onClick={() => toggleVersion(update.version)}
+                      aria-expanded={isExpanded}
+                      className="flex w-full items-center justify-between gap-3 p-4 text-left transition hover:bg-white/[0.04]"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-zinc-200">
+                          Version {update.version}
+                        </p>
+
+                        <p className="mt-1 text-xs text-zinc-500">
+                          {update.date}
+                        </p>
+                      </div>
+
+                      <ChevronDown
+                        size={18}
+                        className={`shrink-0 text-zinc-500 transition-transform duration-200 ${
+                          isExpanded ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {/* Version Details */}
+                    {isExpanded && (
+                      <div className="border-t border-white/[0.06] px-4 py-4">
+                        <ul className="space-y-3">
+                          {update.items.map((item) => (
+                            <li
+                              key={item}
+                              className="flex items-start gap-2 text-xs leading-relaxed text-zinc-400"
+                            >
+                              <Check
+                                size={14}
+                                className="mt-0.5 shrink-0"
+                                style={accentStyle}
+                              />
+
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
-
-                  <ul className="space-y-2">
-                    {update.items.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2 text-xs leading-relaxed text-zinc-400"
-                      >
-                        <Check
-                          size={14}
-                          className="mt-0.5 shrink-0"
-                          style={accentStyle}
-                        />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         </div>
