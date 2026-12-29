@@ -23,7 +23,7 @@ import {
 // Application Information
 export const appInfo = {
   name: "Warsa Music",
-  version: "1.2.0",
+  version: "1.2.1",
   developer: "Warsa",
   description:
     "Your Personal Music Space. A personalized music streaming experience designed to make listening simple and enjoyable—completely ad-free.",
@@ -92,6 +92,23 @@ const features = [
 
 // Application Updates
 const updates = [
+
+  {
+    version: "1.2.1",
+    date: "30 December 2026",
+    time: "00:30 pm",
+    items: [
+      "Integrated a separate GitHub repository for music storage.",
+      "Separated music files, artist images, album artwork, and JSON metadata from the main application repository.",
+      "Added automatic loading of external music, artist, and album data from JSON files.",
+      "Improved music data fetching and synchronization with the external repository.",
+      "Added skeleton loading placeholders to the Home page while external data is being fetched.",
+      "Added skeleton loading placeholders to Discover and search results.",
+      "Improved loading feedback for external music and artist data.",
+      "Preserved existing built-in music and artist collections.",
+      "Improved the overall music discovery experience.",
+    ],
+  },
 
   {
     version: "1.2.0",

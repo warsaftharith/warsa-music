@@ -58,6 +58,15 @@ export default function App() {
   const [additionalArtists, setAdditionalArtists] = useState([]);
   const [additionalAlbums, setAdditionalAlbums] = useState([]);
 
+  // Music Storage Loading States
+  const [isTracksLoading, setIsTracksLoading] = useState(true);
+
+  const [isArtistsAlbumsLoading, setIsArtistsAlbumsLoading] =
+    useState(true);
+
+  const isStorageLoading =
+    isTracksLoading || isArtistsAlbumsLoading;
+
   // Fetch Additional Tracks
   useEffect(() => {
     const controller = new AbortController();
@@ -91,6 +100,10 @@ export default function App() {
       } catch (error) {
         if (error.name !== "AbortError") {
           console.error("Additional music error:", error);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsTracksLoading(false);
         }
       }
     }
@@ -152,6 +165,10 @@ export default function App() {
             "Additional artist/album error:",
             error
           );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsArtistsAlbumsLoading(false);
         }
       }
     }
@@ -368,6 +385,7 @@ export default function App() {
         <Home
           tracks={allTracks}
           artists={allArtists}
+          isStorageLoading={isStorageLoading}
           onPlay={playTrack}
           playlists={playlists}
           onAddTrackToPlaylist={addTrackToPlaylist}
@@ -438,7 +456,7 @@ export default function App() {
         <ArtistPage
           artist={selectedArtist}
           tracks={artistTracks}
-          onPlay={playTrack}
+          onPlay={(track) => playTrack(track, artistTracks)}
           onBack={() => setActivePage("home")}
         />
       );
@@ -479,6 +497,7 @@ export default function App() {
       <Home
         tracks={allTracks}
         artists={allArtists}
+        isStorageLoading={isStorageLoading}
         onPlay={playTrack}
         playlists={playlists}
         onAddTrackToPlaylist={addTrackToPlaylist}

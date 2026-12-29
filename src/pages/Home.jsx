@@ -12,6 +12,47 @@ import {
 
 import AddToPlaylistMenu from "../components/AddToPlaylistMenu";
 
+// Artist Skeleton
+function ArtistSkeleton() {
+  return (
+    <div className="flex w-24 shrink-0 animate-pulse flex-col items-center">
+      <div className="mb-3 aspect-square w-24 rounded-full bg-white/[0.08]" />
+
+      <div className="h-3 w-16 rounded bg-white/[0.08]" />
+
+      <div className="mt-2 h-2 w-10 rounded bg-white/[0.05]" />
+    </div>
+  );
+}
+
+// Track Skeleton
+function TrackSkeleton() {
+  return (
+    <article className="animate-pulse rounded-2xl border border-white/[0.07] bg-white/[0.035] p-3">
+      <div className="mb-4 aspect-square rounded-xl bg-white/[0.08]" />
+
+      <div className="h-3 w-3/4 rounded bg-white/[0.08]" />
+
+      <div className="mt-2 h-2.5 w-1/2 rounded bg-white/[0.05]" />
+    </article>
+  );
+}
+
+// Featured Skeleton
+function FeaturedSkeleton() {
+  return (
+    <div className="absolute inset-0 animate-pulse bg-white/[0.06]">
+      <div className="absolute bottom-5 left-5 right-5 space-y-3">
+        <div className="h-2 w-32 rounded bg-white/20" />
+
+        <div className="h-5 w-2/3 rounded bg-white/20" />
+
+        <div className="h-3 w-1/3 rounded bg-white/10" />
+      </div>
+    </div>
+  );
+}
+
 export default function Home({
   tracks = [],
   artists = [],
@@ -20,12 +61,14 @@ export default function Home({
   onAddTrackToPlaylist,
   onCreatePlaylist,
   onOpenArtist,
+  isStorageLoading = false,
 }) {
   const accentStyle = {
     color: "var(--accent-color)",
   };
 
   const slides = tracks.filter((track) => track.cover);
+
   const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
@@ -57,6 +100,19 @@ export default function Home({
   };
 
   const featuredTrack = slides[activeSlide];
+
+  // Artists that have tracks
+  const visibleArtists = artists.filter((artist) =>
+    tracks.some((track) =>
+      track.artistIds?.includes(artist.id)
+    )
+  );
+
+  // Additional storage tracks
+  const storageTracks = tracks.filter(
+    (track) =>
+      track.id?.toString().startsWith("storage-")
+  );
 
   return (
     <div className="space-y-10 pb-10">
@@ -136,9 +192,12 @@ export default function Home({
                     </button>
                   </div>
                 </>
+              ) : isStorageLoading ? (
+                <FeaturedSkeleton />
               ) : (
                 <div className="flex h-full flex-col items-center justify-center text-zinc-500">
                   <Music2 size={48} />
+
                   <p className="mt-3 text-xs">
                     Your album artwork will appear here
                   </p>
@@ -208,41 +267,39 @@ export default function Home({
         </div>
 
         <div className="flex gap-6 overflow-x-auto pb-3">
-          {artists.map((artist) => {
-            const artistHasTracks = tracks.some((track) =>
-              track.artistIds?.includes(artist.id)
-            );
 
-            if (!artistHasTracks) return null;
+          {visibleArtists.map((artist) => (
+            <button
+              key={artist.id}
+              onClick={() => onOpenArtist?.(artist.id)}
+              className="group flex w-24 shrink-0 flex-col items-center text-center"
+            >
+              <div className="mb-3 aspect-square w-24 overflow-hidden rounded-full border border-white/10 bg-[#202020] transition duration-300 group-hover:border-white/40 group-hover:scale-105">
+                <img
+                  src={artist.image}
+                  alt={artist.name}
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                />
+              </div>
 
-            return (
-              <button
-                key={artist.id}
-                onClick={() => onOpenArtist?.(artist.id)}
-                className="group flex w-24 shrink-0 flex-col items-center text-center"
+              <h3
+                className="w-full truncate text-sm font-semibold"
+                style={accentStyle}
               >
-                <div className="mb-3 aspect-square w-24 overflow-hidden rounded-full border border-white/10 bg-[#202020] transition duration-300 group-hover:border-white/40 group-hover:scale-105">
-                  <img
-                    src={artist.image}
-                    alt={artist.name}
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                  />
-                </div>
+                {artist.name}
+              </h3>
 
-                <h3
-                  className="w-full truncate text-sm font-semibold"
-                  style={accentStyle}
-                >
-                  {artist.name}
-                </h3>
+              <p className="mt-1 text-[11px] text-zinc-500">
+                Artist
+              </p>
+            </button>
+          ))}
 
-                <p className="mt-1 text-[11px] text-zinc-500">
-                  Artist
-                </p>
-              </button>
-            );
-          })}
+          {isStorageLoading &&
+            Array.from({ length: 4 }).map((_, index) => (
+              <ArtistSkeleton key={`artist-skeleton-${index}`} />
+            ))}
         </div>
       </section>
 
@@ -267,14 +324,17 @@ export default function Home({
           </span>
         </div>
 
-        {tracks.length > 0 ? (
+        {tracks.length > 0 || isStorageLoading ? (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+
+            {/* Existing Tracks */}
             {tracks.map((track) => (
               <article
                 key={track.id}
                 className="group rounded-2xl border border-white/[0.07] bg-white/[0.035] p-3 backdrop-blur-xl transition-colors duration-300 hover:border-white/20 hover:bg-white/[0.07]"
               >
                 <div className="relative mb-4 aspect-square overflow-hidden rounded-xl bg-gradient-to-br from-[#303030] to-[#111111]">
+
                   <div className="absolute right-2 top-2 z-10">
                     <AddToPlaylistMenu
                       track={track}
@@ -320,6 +380,12 @@ export default function Home({
                 </p>
               </article>
             ))}
+
+            {/* Loading Skeletons */}
+            {isStorageLoading &&
+              Array.from({ length: 4 }).map((_, index) => (
+                <TrackSkeleton key={`track-skeleton-${index}`} />
+              ))}
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.025] px-5 py-12 text-center backdrop-blur-xl">

@@ -1,10 +1,41 @@
 
 import { Music2, Play, Search, UserRound } from "lucide-react";
 
+function ArtistSkeleton() {
+  return (
+    <div className="flex w-full items-center gap-4 rounded-xl px-3 py-3">
+      <div className="h-14 w-14 shrink-0 animate-pulse rounded-full bg-white/[0.08]" />
+
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="h-3 w-32 animate-pulse rounded bg-white/[0.08]" />
+        <div className="h-2.5 w-14 animate-pulse rounded bg-white/[0.05]" />
+      </div>
+
+      <div className="h-7 w-14 animate-pulse rounded-full bg-white/[0.06]" />
+    </div>
+  );
+}
+
+function TrackSkeleton() {
+  return (
+    <div className="flex w-full items-center gap-4 rounded-xl px-3 py-3">
+      <div className="h-14 w-14 shrink-0 animate-pulse rounded-lg bg-white/[0.08]" />
+
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="h-3 w-36 max-w-full animate-pulse rounded bg-white/[0.08]" />
+        <div className="h-2.5 w-24 max-w-full animate-pulse rounded bg-white/[0.05]" />
+      </div>
+
+      <div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-white/[0.06]" />
+    </div>
+  );
+}
+
 export default function Discover({
   tracks,
   artists = [],
   searchQuery = "",
+  isStorageLoading = false,
   onPlay,
   onOpenArtist,
 }) {
@@ -17,13 +48,9 @@ export default function Discover({
 
   return (
     <section className="space-y-8 pb-10">
-
       {/* Header */}
       <div>
-        <h1
-          className="text-3xl font-bold"
-          style={accentStyle}
-        >
+        <h1 className="text-3xl font-bold" style={accentStyle}>
           {hasSearch ? "Search Results" : "Discover"}
         </h1>
 
@@ -35,7 +62,7 @@ export default function Discover({
       </div>
 
       {/* Artist Results */}
-      {hasSearch && artists.length > 0 && (
+      {hasSearch && (artists.length > 0 || isStorageLoading) && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold text-white">
@@ -68,10 +95,7 @@ export default function Discover({
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center">
-                      <UserRound
-                        size={25}
-                        className="text-zinc-500"
-                      />
+                      <UserRound size={25} className="text-zinc-500" />
                     </div>
                   )}
                 </div>
@@ -92,6 +116,12 @@ export default function Discover({
                 </span>
               </button>
             ))}
+
+            {/* Loading Artists */}
+            {isStorageLoading &&
+              Array.from({ length: 3 }).map((_, index) => (
+                <ArtistSkeleton key={`artist-skeleton-${index}`} />
+              ))}
           </div>
         </div>
       )}
@@ -108,7 +138,7 @@ export default function Discover({
           </span>
         </div>
 
-        {tracks.length > 0 && (
+        {(tracks.length > 0 || isStorageLoading) && (
           <div className="divide-y divide-white/[0.05]">
             {tracks.map((track) => (
               <button
@@ -123,13 +153,11 @@ export default function Discover({
                       src={track.cover}
                       alt={track.title}
                       className="h-full w-full object-cover"
+                      loading="lazy"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center">
-                      <Music2
-                        size={25}
-                        className="text-zinc-500"
-                      />
+                      <Music2 size={25} className="text-zinc-500" />
                     </div>
                   )}
                 </div>
@@ -151,12 +179,18 @@ export default function Discover({
                 </div>
               </button>
             ))}
+
+            {/* Loading Tracks */}
+            {isStorageLoading &&
+              Array.from({ length: 4 }).map((_, index) => (
+                <TrackSkeleton key={`track-skeleton-${index}`} />
+              ))}
           </div>
         )}
       </div>
 
       {/* Empty State */}
-      {!hasResults && (
+      {!hasResults && !isStorageLoading && (
         <div className="rounded-2xl border border-white/[0.05] bg-white/[0.02] px-6 py-12 text-center">
           <Search
             size={32}
@@ -172,7 +206,6 @@ export default function Discover({
           </p>
         </div>
       )}
-
     </section>
   );
 }

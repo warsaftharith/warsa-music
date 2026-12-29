@@ -7,6 +7,7 @@ import {
   SkipForward,
   Shuffle,
   Repeat,
+  Repeat1,
   Volume2,
   VolumeX,
   Heart,
@@ -43,7 +44,11 @@ export default function MusicPlayer({
   const [volume, setVolume] = useState(0.7);
   const [muted, setMuted] = useState(false);
   const [shuffle, setShuffle] = useState(false);
-  const [repeat, setRepeat] = useState(false);
+  const [repeatMode, setRepeatMode] = useState(0);
+
+  function cycleRepeat() {
+    setRepeatMode((current) => (current + 1) % 3);
+  }
   const [expanded, setExpanded] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [showSpeed, setShowSpeed] = useState(false);
@@ -288,7 +293,7 @@ export default function MusicPlayer({
     <>
       <audio
         ref={audioRef}
-        loop={repeat}
+        loop={repeatMode === 2}
         onLoadStart={() => setIsLoading(true)}
         onWaiting={() => setIsLoading(true)}
         onCanPlay={() => setIsLoading(false)}
@@ -309,7 +314,10 @@ export default function MusicPlayer({
         onPause={() => setPlaying(false)}
         onEnded={() => {
           setPlaying(false);
-          if (!repeat) onNext(shuffle);
+
+          if (repeatMode !== 2) {
+            onNext(shuffle, repeatMode === 1);
+          }
         }}
         onError={() => {
           setIsLoading(false);
@@ -409,7 +417,7 @@ export default function MusicPlayer({
             </button>
 
             <button
-              onClick={() => onNext(shuffle)}
+              onClick={() => onNext(shuffle, repeatMode === 1)}
               className="text-zinc-400"
               aria-label="Next track"
             >
@@ -474,21 +482,43 @@ export default function MusicPlayer({
             </button>
 
             <button
-              onClick={() => onNext(shuffle)}
+              onClick={() => onNext(shuffle, repeatMode === 1)}
               className="text-zinc-400 hover:text-white"
               aria-label="Next track"
             >
               <SkipForward size={19} />
             </button>
-
+            
             <button
-              onClick={() => setRepeat(!repeat)}
-              className={repeat ? "" : "text-zinc-500 hover:text-white"}
-              style={repeat ? accentStyle : undefined}
-              aria-label="Repeat"
+              onClick={cycleRepeat}
+              className={
+                repeatMode === 0
+                  ? "text-zinc-500 hover:text-white"
+                  : ""
+              }
+              style={repeatMode !== 0 ? accentStyle : undefined}
+              aria-label={
+                repeatMode === 0
+                  ? "Repeat Off"
+                  : repeatMode === 1
+                    ? "Repeat All"
+                    : "Repeat One"
+              }
+              title={
+                repeatMode === 0
+                  ? "Repeat Off"
+                  : repeatMode === 1
+                    ? "Repeat All"
+                    : "Repeat One"
+              }
             >
-              <Repeat size={17} />
+              {repeatMode === 2 ? (
+                <Repeat1 size={17} />
+              ) : (
+                <Repeat size={17} />
+              )}
             </button>
+
           </div>
 
           {/* Desktop Buffered Progress */}
@@ -835,7 +865,7 @@ export default function MusicPlayer({
               </button>
 
               <button
-                onClick={() => onNext(shuffle)}
+                onClick={() => onNext(shuffle, repeatMode === 1)}
                 className="text-zinc-300 hover:text-white"
                 aria-label="Next track"
               >
@@ -843,13 +873,35 @@ export default function MusicPlayer({
               </button>
 
               <button
-                onClick={() => setRepeat(!repeat)}
-                className={repeat ? "" : "text-zinc-500"}
-                style={repeat ? accentStyle : undefined}
-                aria-label="Repeat"
+                onClick={cycleRepeat}
+                className={
+                  repeatMode === 0
+                    ? "text-zinc-500 hover:text-white"
+                    : ""
+                }
+                style={repeatMode !== 0 ? accentStyle : undefined}
+                aria-label={
+                  repeatMode === 0
+                    ? "Repeat Off"
+                    : repeatMode === 1
+                      ? "Repeat All"
+                      : "Repeat One"
+                }
+                title={
+                  repeatMode === 0
+                    ? "Repeat Off"
+                    : repeatMode === 1
+                      ? "Repeat All"
+                      : "Repeat One"
+                }
               >
-                <Repeat size={21} />
+                {repeatMode === 2 ? (
+                  <Repeat1 size={21} />
+                ) : (
+                  <Repeat size={21} />
+                )}
               </button>
+
             </div>
 
             {/* Extra Settings */}
