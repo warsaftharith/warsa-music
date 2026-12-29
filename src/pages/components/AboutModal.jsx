@@ -23,7 +23,7 @@ import {
 // Application Information
 export const appInfo = {
   name: "Warsa Music",
-  version: "1.1.0",
+  version: "1.2.0",
   developer: "Warsa",
   description:
     "Your Personal Music Space. A personalized music streaming experience designed to make listening simple and enjoyable—completely ad-free.",
@@ -92,9 +92,46 @@ const features = [
 
 // Application Updates
 const updates = [
+
+  {
+    version: "1.2.0",
+    date: "29 December 2026",
+    time: "17:37 am",
+    items: [
+      "Added data backup and restore functionality using JSON files.",
+      "Added an option to back up personal data before resetting the application.",
+      "Added the ability to reset playlists, favorites, and settings.",
+      "Improved responsive layouts across Library, Favorites, Settings, and Playlists.",
+      "Optimized playlist cards and controls for mobile devices.",
+      "Refined spacing and layout consistency across pages.",
+      "Simplified active navigation indicators by removing accent dots.",
+      "Fixed minor layout and spacing issues on smaller screens.",
+    ],
+  },
+  {
+    version: "1.1.1",
+    date: "29 December 2026",
+    time: "09:40 am",
+    items: [
+      // Responsive Improvements
+      "Improved responsive layouts across Library, Favorites, Settings, and Playlists.",
+      "Optimized playlist cards and controls for mobile devices.",
+
+      // UI Improvements
+      "Refined spacing and layout consistency across pages.",
+      "Improved mobile-friendly interface elements.",
+      "Simplified active navigation indicators by removing accent dots.",
+
+      // Bug Fixes
+      "Fixed minor layout and spacing issues on smaller screens.",
+      "Improved overall interface consistency and usability.",
+    ],
+  },
+
   {
     version: "1.1.0",
-    date: "29 December 2026",
+    date: "28 December 2026",
+    time: "01:40 pm",
     items: [
       "Improved music search to support both songs and artists.",
       "Added artist profile images to search results.",
@@ -366,7 +403,7 @@ export default function AboutModal({ onClose, accentStyle }) {
                         </p>
 
                         <p className="mt-1 text-xs text-zinc-500">
-                          {update.date}
+                          {update.date} · {update.time}
                         </p>
                       </div>
 

@@ -16,6 +16,18 @@ const artists = [
     "name": "Avenged Sevenfold",
     "image": "artists/avenged-sevenfold.jpg",
     "bio": "American heavy metal band."
+  },
+  {
+    "id": "the-1975",
+    "name": "The 1975",
+    "bio": "English pop rock band from Manchester, known for their atmospheric sound and distinctive blend of pop, rock, and electronic music.",
+    "image": "artists/images-1-2.jpeg"
+  },
+  {
+    "id": "taylor-swift",
+    "name": "Taylor Swift",
+    "bio": "Taylor Swift - The Fate of Ophelia",
+    "image": `${import.meta.env.BASE_URL}artists/taylor.jpeg`
   }
 ];
 

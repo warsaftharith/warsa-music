@@ -61,27 +61,6 @@ export default function Home({
   return (
     <div className="space-y-10 pb-10">
 
-      {/* Welcome */}
-      <section className="pt-4">
-        <p
-          className="mb-3 text-[11px] font-semibold uppercase tracking-[0.25em]"
-          style={accentStyle}
-        >
-          WARSA PERSONAL MUSIC SPACE
-        </p>
-
-        <h1
-          className="text-3xl font-bold tracking-tight md:text-4xl"
-          style={accentStyle}
-        >
-          Find your rhythm.
-        </h1>
-
-        <p className="mt-3 text-sm text-zinc-400">
-          Every moment deserves its own soundtrack.
-        </p>
-      </section>
-
       {/* Featured Collection */}
       <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#242424] via-[#151515] to-[#0b0b0b] p-6 md:p-9">
 
@@ -322,7 +301,7 @@ export default function Home({
 
                   <button
                     onClick={() => onPlay(track)}
-                    className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white text-black opacity-0 transition-opacity duration-200 hover:bg-zinc-300 group-hover:opacity-100"
+                    className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white text-black opacity-100 transition-colors duration-200 hover:bg-zinc-300 md:opacity-0 md:group-hover:opacity-100"
                     aria-label={`Play ${track.title}`}
                   >
                     <Play size={19} fill="currentColor" />

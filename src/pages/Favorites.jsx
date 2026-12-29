@@ -7,18 +7,18 @@ export default function FavoritesPage({ tracks, onPlay }) {
   };
 
   return (
-    <section>
+    <section className="pb-10">
       {/* Header */}
-      <div className="mb-7">
+      <div className="mb-6 sm:mb-7">
         <div
-          className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/[0.06]"
+          className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white/[0.06] sm:h-14 sm:w-14 sm:rounded-2xl"
           style={accentStyle}
         >
-          <Heart size={26} />
+          <Heart size={24} className="sm:size-[26px]" />
         </div>
 
         <h1
-          className="text-3xl font-bold"
+          className="text-2xl font-bold sm:text-3xl"
           style={accentStyle}
         >
           Liked Songs
@@ -30,67 +30,73 @@ export default function FavoritesPage({ tracks, onPlay }) {
       </div>
 
       {/* Favorite Tracks */}
-      <div className="space-y-2">
-        {tracks.map((track) => (
-          <button
-            key={track.id}
-            onClick={() => onPlay(track)}
-            className="group flex w-full items-center gap-4 rounded-xl p-3 text-left transition hover:bg-white/[0.05]"
-          >
-            {/* Cover */}
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/[0.05]">
-              {track.cover ? (
-                <img
-                  src={track.cover}
-                  alt={track.title}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <Music2
-                  size={20}
-                  className="text-zinc-400 transition group-hover:text-[var(--accent-color)]"
-                />
-              )}
-            </div>
+      {tracks.length > 0 ? (
+        <div className="space-y-1 sm:space-y-2">
+          {tracks.map((track) => (
+            <button
+              key={track.id}
+              type="button"
+              onClick={() => onPlay(track)}
+              className="group flex w-full min-w-0 items-center gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-white/[0.05] sm:gap-4 sm:p-3"
+            >
+              {/* Cover */}
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/[0.05] sm:h-12 sm:w-12">
+                {track.cover ? (
+                  <img
+                    src={track.cover}
+                    alt={track.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Music2
+                    size={20}
+                    className="text-zinc-400 transition-colors group-hover:text-[var(--accent-color)]"
+                  />
+                )}
+              </div>
 
-            {/* Track Information */}
-            <div className="min-w-0 flex-1">
-              <p
-                className="truncate text-sm font-semibold transition group-hover:text-[var(--accent-color)]"
+              {/* Track Information */}
+              <div className="min-w-0 flex-1">
+                <p
+                  className="truncate text-sm font-semibold transition-colors group-hover:text-[var(--accent-color)]"
+                  style={accentStyle}
+                  title={track.title}
+                >
+                  {track.title}
+                </p>
+
+                <p
+                  className="mt-1 truncate text-xs text-zinc-500"
+                  title={track.artist}
+                >
+                  {track.artist}
+                </p>
+              </div>
+
+              {/* Favorite Icon */}
+              <Heart
+                size={16}
+                className="shrink-0 fill-current sm:size-[17px]"
                 style={accentStyle}
-              >
-                {track.title}
-              </p>
+              />
+            </button>
+          ))}
+        </div>
+      ) : (
+        /* Empty State */
+        <div className="rounded-xl bg-white/[0.03] px-5 py-12 text-center">
+          <Heart
+            size={30}
+            className="mx-auto mb-3"
+            style={accentStyle}
+          />
 
-              <p className="mt-1 truncate text-xs text-zinc-500">
-                {track.artist}
-              </p>
-            </div>
-
-            {/* Favorite Icon */}
-            <Heart
-              size={17}
-              className="shrink-0 fill-current"
-              style={accentStyle}
-            />
-          </button>
-        ))}
-
-        {/* Empty State */}
-        {tracks.length === 0 && (
-          <div className="rounded-xl bg-white/[0.03] p-8 text-center">
-            <Heart
-              size={30}
-              className="mx-auto mb-3"
-              style={accentStyle}
-            />
-
-            <p className="text-sm text-zinc-500">
-              You haven't liked any songs yet.
-            </p>
-          </div>
-        )}
-      </div>
+          <p className="text-sm text-zinc-500">
+            You haven't liked any songs yet.
+          </p>
+        </div>
+      )}
     </section>
   );
 }

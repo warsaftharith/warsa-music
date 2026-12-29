@@ -1,7 +1,7 @@
 const tracks = [
   {
     "id": 1,
-    "title": "bajingan",
+    "title": "Disarankan di Bandung",
     "artist": "Dongker, Jason Ranti",
     "artistIds": [
       "dongker",
@@ -76,6 +76,28 @@ const tracks = [
     "album": "tipe-x",
     "cover": "covers/0-1.jpg",
     "src": "music/tipe-x-mawar-hitam-official-4k-remastered-video.mp3"
+  },
+  {
+    "id": 8,
+    "title": "About You",
+    "artist": "The 1975",
+    "artistIds": [
+      "the-1975"
+    ],
+    "album": "Being Funny in a Foreign Language",
+    "cover": "covers/0-2.jpg",
+    "src": "music/the-1975-about-you.mp3"
+  },
+  {
+    "id": 9,
+    "title": "The Fate of Ophelia",
+    "artist": "Taylor Swift",
+    "artistIds": [
+      "taylor-swift"
+    ],
+    "album": "Taylor Swift",
+    "cover": `${import.meta.env.BASE_URL}covers/tay.jpeg`,
+    "src": `${import.meta.env.BASE_URL}music/taylor-swift-the-fate-of-ophelia-official-music-video-1.mp3`
   }
 ];
 

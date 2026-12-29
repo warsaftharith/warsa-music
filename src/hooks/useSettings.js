@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 
-const DEFAULT_SETTINGS = {
+export const DEFAULT_SETTINGS = {
   theme: "dark",
   accentColor: "#ffffff",
 };
@@ -20,9 +20,13 @@ export default function useSettings() {
   });
 
   useEffect(() => {
-    localStorage.setItem("warsa-settings", JSON.stringify(settings));
+    localStorage.setItem(
+      "warsa-settings",
+      JSON.stringify(settings)
+    );
 
     document.documentElement.dataset.theme = settings.theme;
+
     document.documentElement.style.setProperty(
       "--accent-color",
       settings.accentColor
@@ -37,5 +41,26 @@ export default function useSettings() {
     setSettings((prev) => ({ ...prev, accentColor }));
   }
 
-  return { settings, setTheme, setAccentColor };
+  // Restore settings
+  function replaceSettings(newSettings) {
+    if (!newSettings || typeof newSettings !== "object") return;
+
+    setSettings({
+      ...DEFAULT_SETTINGS,
+      ...newSettings,
+    });
+  }
+
+  // Reset settings
+  function resetSettings() {
+    setSettings({ ...DEFAULT_SETTINGS });
+  }
+
+  return {
+    settings,
+    setTheme,
+    setAccentColor,
+    replaceSettings,
+    resetSettings,
+  };
 }

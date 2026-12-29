@@ -41,6 +41,8 @@ export default function App() {
     settings,
     setTheme,
     setAccentColor,
+    replaceSettings,
+    resetSettings,
   } = useSettings();
   
   // Application State
@@ -89,8 +91,11 @@ export default function App() {
 
   // Favorites Hook
   const {
+    favorites,
     toggleFavorite,
     isFavorite,
+    replaceFavorites,
+    resetFavorites,
   } = useFavorites();
 
   // Playlists Hook
@@ -100,6 +105,8 @@ export default function App() {
     renamePlaylist,
     deletePlaylist,
     addTrackToPlaylist,
+    replacePlaylists,
+    resetPlaylists,
   } = usePlaylists();
 
     // Search Music
@@ -166,6 +173,24 @@ export default function App() {
     if (activePage === `playlist-${playlistId}`) {
       setActivePage("home");
     }
+  }
+
+  // Restore Application Data
+  function handleRestoreData(data) {
+    replacePlaylists(data.playlists);
+    replaceFavorites(data.favorites);
+    replaceSettings(data.settings);
+
+    setActivePage("home");
+  }
+
+  // Reset All Personal Data
+  function handleResetData() {
+    resetPlaylists();
+    resetFavorites();
+    resetSettings();
+
+    setActivePage("home");
   }
 
   // Selected Playlist
@@ -274,8 +299,12 @@ export default function App() {
       return (
         <SettingsPage
           settings={settings}
+          playlists={playlists}
+          favorites={favorites}
           onThemeChange={setTheme}
           onAccentColorChange={setAccentColor}
+          onRestoreData={handleRestoreData}
+          onResetData={handleResetData}
         />
       );
     }

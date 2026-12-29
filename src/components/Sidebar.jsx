@@ -41,10 +41,6 @@ export default function Sidebar({
     color: "var(--accent-color)",
   };
 
-  const dotStyle = {
-    backgroundColor: "var(--accent-color)",
-  };
-
   // Close confirmation with Escape
   useEffect(() => {
     if (!playlistToDelete) return;
@@ -135,13 +131,6 @@ export default function Sidebar({
               >
                 <Icon size={19} />
                 {item.label}
-
-                {active && (
-                  <span
-                    className="ml-auto h-1.5 w-1.5 rounded-full"
-                    style={dotStyle}
-                  />
-                )}
               </button>
             );
           })}
@@ -162,13 +151,6 @@ export default function Sidebar({
           >
             <Settings size={19} />
             Settings
-
-            {activePage === "settings" && (
-              <span
-                className="ml-auto h-1.5 w-1.5 rounded-full"
-                style={dotStyle}
-              />
-            )}
           </button>
         </div>
 
@@ -204,13 +186,6 @@ export default function Sidebar({
           >
             <Heart size={18} />
             Liked Songs
-
-            {activePage === "favorites" && (
-              <span
-                className="ml-auto h-1.5 w-1.5 rounded-full"
-                style={dotStyle}
-              />
-            )}
           </button>
 
           {/* User Playlists */}
@@ -269,13 +244,6 @@ export default function Sidebar({
                     >
                       <Library size={17} className="shrink-0" />
                       <span className="truncate">{playlist.name}</span>
-
-                      {isActive && (
-                        <span
-                          className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full"
-                          style={dotStyle}
-                        />
-                      )}
                     </button>
 
                     {/* Three Dot Menu */}

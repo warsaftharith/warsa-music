@@ -16,7 +16,7 @@ export default function Discover({
   const hasResults = tracks.length > 0 || artists.length > 0;
 
   return (
-    <section className="space-y-8">
+    <section className="space-y-8 pb-10">
 
       {/* Header */}
       <div>

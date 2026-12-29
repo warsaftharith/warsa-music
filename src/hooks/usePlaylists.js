@@ -7,7 +7,6 @@ export default function usePlaylists() {
     []
   );
 
-  // Create Playlist
   function createPlaylist(name) {
     const cleanName = name?.trim();
 
@@ -25,7 +24,6 @@ export default function usePlaylists() {
     ]);
   }
 
-  // Rename Playlist
   function renamePlaylist(playlistId, newName) {
     const cleanName = newName?.trim();
 
@@ -40,7 +38,6 @@ export default function usePlaylists() {
     );
   }
 
-  // Delete Playlist
   function deletePlaylist(playlistId) {
     setPlaylists((previous) =>
       previous.filter(
@@ -49,7 +46,6 @@ export default function usePlaylists() {
     );
   }
 
-  // Add Track to Playlist
   function addTrackToPlaylist(playlistId, trackId) {
     setPlaylists((previous) =>
       previous.map((playlist) => {
@@ -67,7 +63,6 @@ export default function usePlaylists() {
     );
   }
 
-  // Remove Track from Playlist
   function removeTrackFromPlaylist(playlistId, trackId) {
     setPlaylists((previous) =>
       previous.map((playlist) =>
@@ -83,7 +78,18 @@ export default function usePlaylists() {
     );
   }
 
-  // Return
+  // Replace all playlists (Restore)
+  function replacePlaylists(newPlaylists) {
+    if (!Array.isArray(newPlaylists)) return;
+
+    setPlaylists(newPlaylists);
+  }
+
+  // Reset playlists
+  function resetPlaylists() {
+    setPlaylists([]);
+  }
+
   return {
     playlists,
     createPlaylist,
@@ -91,5 +97,7 @@ export default function usePlaylists() {
     deletePlaylist,
     addTrackToPlaylist,
     removeTrackFromPlaylist,
+    replacePlaylists,
+    resetPlaylists,
   };
 }

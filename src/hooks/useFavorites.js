@@ -21,9 +21,23 @@ export default function useFavorites() {
     return favorites.includes(trackId);
   }
 
+  // Replace all favorites (Restore)
+  function replaceFavorites(newFavorites) {
+    if (!Array.isArray(newFavorites)) return;
+
+    setFavorites(newFavorites);
+  }
+
+  // Reset favorites
+  function resetFavorites() {
+    setFavorites([]);
+  }
+
   return {
     favorites,
     toggleFavorite,
     isFavorite,
+    replaceFavorites,
+    resetFavorites,
   };
 }
