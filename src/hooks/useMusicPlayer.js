@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { tracks } from "../data/tracks";
 
-export default function useMusicPlayer() {
+export default function useMusicPlayer(availableTracks = tracks) {
   const [currentTrack, setCurrentTrack] = useState(null);
 
   function playTrack(track) {
@@ -11,44 +11,45 @@ export default function useMusicPlayer() {
   }
 
   function nextTrack(shuffle = false) {
-    if (!tracks.length) return;
+    if (!availableTracks.length) return;
 
     if (!currentTrack) {
-      setCurrentTrack(tracks[0]);
+      setCurrentTrack(availableTracks[0]);
       return;
     }
 
-    const currentIndex = tracks.findIndex(
+    const currentIndex = availableTracks.findIndex(
       (track) => track.id === currentTrack.id
     );
 
     const nextIndex =
-      shuffle && tracks.length > 1
+      shuffle && availableTracks.length > 1
         ? (currentIndex +
             1 +
-            Math.floor(Math.random() * (tracks.length - 1))) %
-          tracks.length
-        : (currentIndex + 1) % tracks.length;
+            Math.floor(Math.random() * (availableTracks.length - 1))) %
+          availableTracks.length
+        : (currentIndex + 1) % availableTracks.length;
 
-    setCurrentTrack(tracks[nextIndex]);
+    setCurrentTrack(availableTracks[nextIndex]);
   }
 
   function previousTrack() {
-    if (!tracks.length) return;
+    if (!availableTracks.length) return;
 
     if (!currentTrack) {
-      setCurrentTrack(tracks[0]);
+      setCurrentTrack(availableTracks[0]);
       return;
     }
 
-    const currentIndex = tracks.findIndex(
+    const currentIndex = availableTracks.findIndex(
       (track) => track.id === currentTrack.id
     );
 
     const previousIndex =
-      (currentIndex - 1 + tracks.length) % tracks.length;
+      (currentIndex - 1 + availableTracks.length) %
+      availableTracks.length;
 
-    setCurrentTrack(tracks[previousIndex]);
+    setCurrentTrack(availableTracks[previousIndex]);
   }
 
   return {

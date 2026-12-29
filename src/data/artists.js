@@ -27,7 +27,13 @@ const artists = [
     "id": "taylor-swift",
     "name": "Taylor Swift",
     "bio": "Taylor Swift - The Fate of Ophelia",
-    "image": `${import.meta.env.BASE_URL}artists/taylor-2.jpeg`
+    "image": "artists/taylor-2.jpeg"
+  },
+  {
+    "id": "nina",
+    "name": "Nina",
+    "bio": "Daniel Baskara Putra, Adnan Satyanugraha Putra, Dicky Renanda Putra, dan Fadli Fikriawan Wibowo",
+    "image": `${import.meta.env.BASE_URL}artists/unnamed-1-2.webp`
   }
 ];
 

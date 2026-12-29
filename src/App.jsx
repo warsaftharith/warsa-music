@@ -5,7 +5,7 @@ import { Music2, X } from "lucide-react";
 // Layout
 import MainLayout from "./layouts/MainLayout";
 
-// common
+// Common
 import LoadingScreen from "./components/common/LoadingScreen";
 
 // Hooks
@@ -29,14 +29,18 @@ import ArtistPage from "./pages/Artist";
 import { tracks } from "./data/tracks";
 import { artists } from "./data/artists";
 
-export default function App() {
+const STORAGE_URL =
+  "https://raw.githubusercontent.com/warsaftharith/music-storage/main/data";
 
+export default function App() {
+  // App Loading
   const {
     isLoading,
     progress,
     isFadingOut,
   } = useAppLoading();
 
+  // Settings
   const {
     settings,
     setTheme,
@@ -44,37 +48,187 @@ export default function App() {
     replaceSettings,
     resetSettings,
   } = useSettings();
-  
+
   // Application State
   const [activePage, setActivePage] = useState("home");
   const [search, setSearch] = useState("");
 
-  // Create Playlist Modal State
-  const [showCreatePlaylist, setShowCreatePlaylist] = useState(false);
-  const [newPlaylistName, setNewPlaylistName] = useState("");
+  // Additional Music Storage Data
+  const [additionalTracks, setAdditionalTracks] = useState([]);
+  const [additionalArtists, setAdditionalArtists] = useState([]);
+  const [additionalAlbums, setAdditionalAlbums] = useState([]);
 
-  // Preserve main content scroll position while modal is open
+  // Fetch Additional Tracks
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadAdditionalTracks() {
+      try {
+        const response = await fetch(
+          `${STORAGE_URL}/tracks.json`,
+          { signal: controller.signal }
+        );
+
+        if (!response.ok) {
+          throw new Error("Gagal mengambil data musik tambahan.");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+          throw new Error("Format tracks.json tidak valid.");
+        }
+
+        const validTracks = data.filter(
+          (track) =>
+            track &&
+            track.id !== undefined &&
+            track.title &&
+            track.src
+        );
+
+        setAdditionalTracks(validTracks);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Additional music error:", error);
+        }
+      }
+    }
+
+    loadAdditionalTracks();
+
+    return () => controller.abort();
+  }, []);
+
+  // Fetch Additional Artists and Albums
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadAdditionalData() {
+      try {
+        const [artistsResponse, albumsResponse] =
+          await Promise.all([
+            fetch(`${STORAGE_URL}/artists.json`, {
+              signal: controller.signal,
+            }),
+            fetch(`${STORAGE_URL}/albums.json`, {
+              signal: controller.signal,
+            }),
+          ]);
+
+        if (!artistsResponse.ok || !albumsResponse.ok) {
+          throw new Error(
+            "Gagal mengambil data artis atau album."
+          );
+        }
+
+        const [artistsData, albumsData] = await Promise.all([
+          artistsResponse.json(),
+          albumsResponse.json(),
+        ]);
+
+        if (
+          !Array.isArray(artistsData) ||
+          !Array.isArray(albumsData)
+        ) {
+          throw new Error(
+            "Format data artis atau album tidak valid."
+          );
+        }
+
+        const validArtists = artistsData.filter(
+          (artist) => artist?.id && artist?.name
+        );
+
+        const validAlbums = albumsData.filter(
+          (album) => album?.id && album?.title
+        );
+
+        setAdditionalArtists(validArtists);
+        setAdditionalAlbums(validAlbums);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error(
+            "Additional artist/album error:",
+            error
+          );
+        }
+      }
+    }
+
+    loadAdditionalData();
+
+    return () => controller.abort();
+  }, []);
+
+  // Combine Built-in and Additional Artists
+  const allArtists = useMemo(
+    () => [...artists, ...additionalArtists],
+    [additionalArtists]
+  );
+
+  // Additional Albums
+  const allAlbums = useMemo(
+    () => additionalAlbums,
+    [additionalAlbums]
+  );
+
+  // Combine Built-in and Additional Tracks
+  const allTracks = useMemo(() => {
+    const storageTracks = additionalTracks.map((track) => {
+      const album = allAlbums.find((item) => {
+        const sameTitle =
+          item.title?.toLowerCase() ===
+          track.album?.toLowerCase();
+
+        const sameArtist = item.artistId
+          ? track.artistIds?.includes(item.artistId)
+          : item.artist?.toLowerCase() ===
+            track.artist?.toLowerCase();
+
+        return sameTitle && sameArtist;
+      });
+
+      return {
+        ...track,
+        cover: track.cover || album?.cover || "",
+      };
+    });
+
+    return [...tracks, ...storageTracks];
+  }, [additionalTracks, allAlbums]);
+
+  // Create Playlist Modal State
+  const [showCreatePlaylist, setShowCreatePlaylist] =
+    useState(false);
+
+  const [newPlaylistName, setNewPlaylistName] =
+    useState("");
+
+  // Preserve Main Content Scroll Position
   const mainScrollPosition = useRef(0);
 
   useEffect(() => {
     if (!showCreatePlaylist) return;
 
-    const main = document.getElementById("main-scroll-container");
+    const main = document.getElementById(
+      "main-scroll-container"
+    );
 
     if (!main) return;
 
-    // Save current scroll position
+    // Save Current Scroll Position
     mainScrollPosition.current = main.scrollTop;
 
-    // Prevent background content from scrolling
+    // Prevent Background Scrolling
     const previousOverflow = main.style.overflowY;
     main.style.overflowY = "hidden";
 
     return () => {
-      // Restore previous scroll behavior
+      // Restore Previous Scroll Behavior
       main.style.overflowY = previousOverflow;
 
-      // Restore scroll position after modal closes
+      // Restore Scroll Position
       requestAnimationFrame(() => {
         main.scrollTop = mainScrollPosition.current;
       });
@@ -87,7 +241,7 @@ export default function App() {
     playTrack,
     nextTrack,
     previousTrack,
-  } = useMusicPlayer();
+  } = useMusicPlayer(allTracks);
 
   // Favorites Hook
   const {
@@ -109,34 +263,37 @@ export default function App() {
     resetPlaylists,
   } = usePlaylists();
 
-    // Search Music
-    const filteredTracks = useMemo(() => {
-      const keyword = search.trim().toLowerCase();
+  // Search Music
+  const filteredTracks = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
 
-      if (!keyword) return tracks;
+    if (!keyword) return allTracks;
 
-      return tracks.filter((track) =>
-        [track.title, track.artist, track.album]
-          .filter(Boolean)
-          .some((value) => value.toLowerCase().includes(keyword))
-      );
-    }, [search]);
+    return allTracks.filter((track) =>
+      [track.title, track.artist, track.album]
+        .filter(Boolean)
+        .some((value) =>
+          value.toLowerCase().includes(keyword)
+        )
+    );
+  }, [search, allTracks]);
 
-    // Search Artists
-    const filteredArtists = useMemo(() => {
-      const keyword = search.trim().toLowerCase();
+  // Search Artists
+  const filteredArtists = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
 
-      if (!keyword) return [];
+    if (!keyword) return [];
 
-      return artists.filter((artist) =>
-        artist.name.toLowerCase().includes(keyword)
-      );
-    }, [search]);
+    return allArtists.filter((artist) =>
+      artist.name.toLowerCase().includes(keyword)
+    );
+  }, [search, allArtists]);
 
-  // Favorite Status
+  // Current Favorite Status
   const currentFavorite = isFavorite(currentTrack?.id);
 
-  const favoriteTracks = tracks.filter((track) =>
+  // Favorite Tracks
+  const favoriteTracks = allTracks.filter((track) =>
     isFavorite(track.id)
   );
 
@@ -148,7 +305,6 @@ export default function App() {
 
   // Close Create Playlist Modal
   function closeCreatePlaylist() {
-    // Dismiss keyboard before closing modal
     document.getElementById("playlist-name")?.blur();
 
     setShowCreatePlaylist(false);
@@ -169,7 +325,6 @@ export default function App() {
   function handleDeletePlaylist(playlistId) {
     deletePlaylist(playlistId);
 
-    // Return to Home if the deleted playlist is currently open
     if (activePage === `playlist-${playlistId}`) {
       setActivePage("home");
     }
@@ -195,20 +350,24 @@ export default function App() {
 
   // Selected Playlist
   const selectedPlaylist = playlists.find(
-    (playlist) => `playlist-${playlist.id}` === activePage
+    (playlist) =>
+      `playlist-${playlist.id}` === activePage
   );
 
   // Selected Artist
-  const selectedArtist = artists.find(
-    (artist) => `artist-${artist.id}` === activePage
+  const selectedArtist = allArtists.find(
+    (artist) =>
+      `artist-${artist.id}` === activePage
   );
 
   // Page Rendering
   function renderPage() {
+    // Home
     if (activePage === "home") {
       return (
         <Home
-          tracks={tracks}
+          tracks={allTracks}
+          artists={allArtists}
           onPlay={playTrack}
           playlists={playlists}
           onAddTrackToPlaylist={addTrackToPlaylist}
@@ -220,6 +379,7 @@ export default function App() {
       );
     }
 
+    // Discover
     if (activePage === "discover") {
       return (
         <DiscoverPage
@@ -235,15 +395,17 @@ export default function App() {
       );
     }
 
+    // Library
     if (activePage === "library") {
       return (
         <LibraryPage
-          tracks={tracks}
+          tracks={allTracks}
           onPlay={playTrack}
         />
       );
     }
 
+    // Favorites
     if (activePage === "favorites") {
       return (
         <FavoritesPage
@@ -253,6 +415,7 @@ export default function App() {
       );
     }
 
+    // Playlists
     if (activePage === "playlists") {
       return (
         <PlaylistsPage
@@ -267,7 +430,7 @@ export default function App() {
 
     // Artist Page
     if (selectedArtist) {
-      const artistTracks = tracks.filter((track) =>
+      const artistTracks = allTracks.filter((track) =>
         track.artistIds?.includes(selectedArtist.id)
       );
 
@@ -281,8 +444,9 @@ export default function App() {
       );
     }
 
+    // Playlist Page
     if (selectedPlaylist) {
-      const playlistTracks = tracks.filter((track) =>
+      const playlistTracks = allTracks.filter((track) =>
         selectedPlaylist.trackIds.includes(track.id)
       );
 
@@ -295,6 +459,7 @@ export default function App() {
       );
     }
 
+    // Settings
     if (activePage === "settings") {
       return (
         <SettingsPage
@@ -309,20 +474,24 @@ export default function App() {
       );
     }
 
-    return <Home
-      tracks={tracks}
-      onPlay={playTrack}
-      playlists={playlists}
-      onAddTrackToPlaylist={addTrackToPlaylist}
-      onCreatePlaylist={createPlaylist}
-      onOpenArtist={(artistId) => setActivePage(`artist-${artistId}`)}
-    />;
+    // Default Page
+    return (
+      <Home
+        tracks={allTracks}
+        artists={allArtists}
+        onPlay={playTrack}
+        playlists={playlists}
+        onAddTrackToPlaylist={addTrackToPlaylist}
+        onCreatePlaylist={createPlaylist}
+        onOpenArtist={(artistId) =>
+          setActivePage(`artist-${artistId}`)
+        }
+      />
+    );
   }
 
   return (
     <>
-      {/* Main Layout */}
-
       {/* WARSA MUSIC Loading Screen */}
       {isLoading && (
         <LoadingScreen
@@ -330,6 +499,8 @@ export default function App() {
           fadingOut={isFadingOut}
         />
       )}
+
+      {/* Main Layout */}
       <MainLayout
         activePage={activePage}
         setActivePage={setActivePage}
@@ -401,7 +572,8 @@ export default function App() {
               </h2>
 
               <p className="mt-1 text-sm leading-relaxed text-zinc-500">
-                Give your new playlist a name and start collecting your favorite tracks.
+                Give your new playlist a name and start collecting
+                your favorite tracks.
               </p>
             </div>
 

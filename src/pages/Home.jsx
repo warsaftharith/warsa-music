@@ -11,10 +11,10 @@ import {
 } from "lucide-react";
 
 import AddToPlaylistMenu from "../components/AddToPlaylistMenu";
-import { artists } from "../data/artists";
 
 export default function Home({
   tracks = [],
+  artists = [],
   onPlay,
   playlists = [],
   onAddTrackToPlaylist,

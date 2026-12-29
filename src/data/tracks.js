@@ -96,8 +96,19 @@ const tracks = [
       "taylor-swift"
     ],
     "album": "Taylor Swift",
-    "cover": `${import.meta.env.BASE_URL}covers/tay.jpeg`,
-    "src": `${import.meta.env.BASE_URL}music/taylor-swift-the-fate-of-ophelia-official-music-video-1.mp3`
+    "cover": "covers/tay.jpeg",
+    "src": "music/taylor-swift-the-fate-of-ophelia-official-music-video-1.mp3"
+  },
+  {
+    "id": 10,
+    "title": "Nina - Feast",
+    "artist": "Nina",
+    "artistIds": [
+      "nina"
+    ],
+    "album": "Membangun & Menghancurkan",
+    "cover": `${import.meta.env.BASE_URL}covers/images-3.jpeg`,
+    "src": `${import.meta.env.BASE_URL}music/nina-feast-lirik-lagu-jv5-wuq0vxs.mp3`
   }
 ];
 
