@@ -1,0 +1,33 @@
+
+{
+  "id": "/warsa-music/",
+  "name": "Warsa Music",
+  "short_name": "Warsa Music",
+  "description": "Your personal music experience.",
+  "start_url": "/warsa-music/",
+  "scope": "/warsa-music/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "/warsa-music/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/warsa-music/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/warsa-music/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

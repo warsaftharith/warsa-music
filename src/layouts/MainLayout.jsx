@@ -6,6 +6,7 @@ import Sidebar from "../components/Sidebar";
 import MusicPlayer from "../components/MusicPlayer";
 import SearchBar from "../components/SearchBar";
 import MobileNavigation from "../components/MobileNavigation";
+import InstallPWA from "../components/InstallPWA";
 
 export default function MainLayout({
   children,
@@ -100,11 +101,15 @@ export default function MainLayout({
             </span>
           </div>
 
-          {/* Search */}
-          <SearchBar
-            value={search}
-            onChange={onSearchChange}
-          />
+          {/* Search and Install */}
+          <div className="flex min-w-0 items-center gap-2">
+            <SearchBar
+              value={search}
+              onChange={onSearchChange}
+            />
+
+            <InstallPWA />
+          </div>
         </header>
 
         {/* Page Content */}
