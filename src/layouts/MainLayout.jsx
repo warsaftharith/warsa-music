@@ -102,13 +102,17 @@ export default function MainLayout({
           </div>
 
           {/* Search and Install */}
-          <div className="flex min-w-0 items-center gap-2">
-            <SearchBar
-              value={search}
-              onChange={onSearchChange}
-            />
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <SearchBar
+                value={search}
+                onChange={onSearchChange}
+              />
+            </div>
 
-            <InstallPWA />
+            <div className="shrink-0">
+              <InstallPWA />
+            </div>
           </div>
         </header>
 
