@@ -58,9 +58,13 @@ export default function Discover({
                 <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-white/[0.06]">
                   {artist.image ? (
                     <img
-                      src={`${import.meta.env.BASE_URL}${artist.image}`}
+                      src={artist.image}
                       alt={artist.name}
                       className="h-full w-full object-cover"
+                      loading="lazy"
+                      onError={(event) => {
+                        event.currentTarget.style.display = "none";
+                      }}
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center">

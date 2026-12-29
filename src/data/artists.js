@@ -27,7 +27,7 @@ const artists = [
     "id": "taylor-swift",
     "name": "Taylor Swift",
     "bio": "Taylor Swift - The Fate of Ophelia",
-    "image": `${import.meta.env.BASE_URL}artists/taylor.jpeg`
+    "image": `${import.meta.env.BASE_URL}artists/taylor-2.jpeg`
   }
 ];
 
