@@ -185,3 +185,64 @@ html[data-theme="light"] body {
   border-radius: 999px;
   background: var(--accent-color);
 }
+
+
+/* Buffered Seek Bar */
+.buffered-seek-input {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  outline: none;
+  margin: 0;
+}
+
+.buffered-seek-input::-webkit-slider-runnable-track {
+  height: 4px;
+  background: transparent;
+}
+
+.buffered-seek-input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: none;
+}
+
+.buffered-seek-input::-moz-range-track {
+  height: 4px;
+  background: transparent;
+}
+
+.buffered-seek-input::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: none;
+}
+
+/* Buffer Loading Shimmer */
+.buffer-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  animation: buffer-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes buffer-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(400%);
+  }
+}
+

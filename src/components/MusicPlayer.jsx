@@ -16,6 +16,7 @@ import {
   Gauge,
   RotateCcw,
   RotateCw,
+  LoaderCircle,
 } from "lucide-react";
 
 const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
@@ -37,6 +38,8 @@ export default function MusicPlayer({
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [bufferedProgress, setBufferedProgress] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
   const [volume, setVolume] = useState(0.7);
   const [muted, setMuted] = useState(false);
   const [shuffle, setShuffle] = useState(false);
@@ -57,6 +60,26 @@ export default function MusicPlayer({
     "--range-progress": `${volume * 100}%`,
   };
 
+  // Update buffered progress
+  function updateBufferedProgress() {
+    const audio = audioRef.current;
+
+    if (!audio || !audio.duration || !audio.buffered.length) {
+      setBufferedProgress(0);
+      return;
+    }
+
+    let bufferedEnd = 0;
+
+    for (let i = 0; i < audio.buffered.length; i++) {
+      bufferedEnd = Math.max(bufferedEnd, audio.buffered.end(i));
+    }
+
+    const percentage = (bufferedEnd / audio.duration) * 100;
+
+    setBufferedProgress(Math.min(percentage, 100));
+  }
+
   // Load current track
   useEffect(() => {
     const audio = audioRef.current;
@@ -66,15 +89,26 @@ export default function MusicPlayer({
       setPlaying(false);
       setProgress(0);
       setDuration(0);
+      setBufferedProgress(0);
+      setIsLoading(false);
       return;
     }
+
+    setIsLoading(true);
+    setBufferedProgress(0);
+    setProgress(0);
+    setDuration(0);
+    setPlaying(false);
 
     audio.src = currentTrack.src;
     audio.load();
 
     audio.play()
       .then(() => setPlaying(true))
-      .catch(() => setPlaying(false));
+      .catch(() => {
+        setPlaying(false);
+        setIsLoading(false);
+      });
   }, [currentTrack]);
 
   // Volume
@@ -101,12 +135,15 @@ export default function MusicPlayer({
   function togglePlay() {
     const audio = audioRef.current;
 
-    if (!audio || !currentTrack) return;
+    if (!audio || !currentTrack || isLoading) return;
 
     if (audio.paused) {
       audio.play()
         .then(() => setPlaying(true))
-        .catch(() => setPlaying(false));
+        .catch(() => {
+          setPlaying(false);
+          setIsLoading(false);
+        });
     } else {
       audio.pause();
       setPlaying(false);
@@ -234,7 +271,7 @@ export default function MusicPlayer({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [volume, muted, currentTrack]);
+  }, [volume, muted, currentTrack, isLoading]);
 
   function formatTime(value) {
     if (!Number.isFinite(value)) return "0:00";
@@ -252,17 +289,31 @@ export default function MusicPlayer({
       <audio
         ref={audioRef}
         loop={repeat}
+        onLoadStart={() => setIsLoading(true)}
+        onWaiting={() => setIsLoading(true)}
+        onCanPlay={() => setIsLoading(false)}
+        onPlaying={() => {
+          setIsLoading(false);
+          setPlaying(true);
+        }}
         onLoadedMetadata={(event) => {
           setDuration(event.currentTarget.duration || 0);
+          updateBufferedProgress();
         }}
+        onProgress={updateBufferedProgress}
         onTimeUpdate={(event) => {
           setProgress(event.currentTarget.currentTime);
+          updateBufferedProgress();
         }}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => {
           setPlaying(false);
           if (!repeat) onNext(shuffle);
+        }}
+        onError={() => {
+          setIsLoading(false);
+          setPlaying(false);
         }}
       />
 
@@ -344,10 +395,13 @@ export default function MusicPlayer({
 
             <button
               onClick={togglePlay}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black"
-              aria-label={playing ? "Pause" : "Play"}
+              disabled={isLoading}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black disabled:cursor-wait"
+              aria-label={isLoading ? "Loading audio" : playing ? "Pause" : "Play"}
             >
-              {playing ? (
+              {isLoading ? (
+                <LoaderCircle size={18} className="animate-spin text-black" />
+              ) : playing ? (
                 <Pause size={17} fill="currentColor" />
               ) : (
                 <Play size={17} fill="currentColor" />
@@ -396,10 +450,13 @@ export default function MusicPlayer({
 
             <button
               onClick={togglePlay}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black hover:bg-zinc-300"
-              aria-label={playing ? "Pause" : "Play"}
+              disabled={isLoading}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black hover:bg-zinc-300 disabled:cursor-wait"
+              aria-label={isLoading ? "Loading audio" : playing ? "Pause" : "Play"}
             >
-              {playing ? (
+              {isLoading ? (
+                <LoaderCircle size={19} className="animate-spin text-black" />
+              ) : playing ? (
                 <Pause size={18} fill="currentColor" />
               ) : (
                 <Play size={18} fill="currentColor" />
@@ -434,19 +491,47 @@ export default function MusicPlayer({
             </button>
           </div>
 
-          {/* Desktop Progress */}
+          {/* Desktop Buffered Progress */}
           <div className="flex items-center gap-3 text-[10px] tabular-nums text-zinc-500">
             <span>{formatTime(progress)}</span>
 
-            <input
-              type="range"
-              min="0"
-              max={duration || 100}
-              value={Math.min(progress, duration || 100)}
-              onChange={seekAudio}
-              style={progressStyle}
-              className="range-slider h-1 min-w-0 flex-1"
-            />
+            <div className="relative h-1.5 min-w-0 flex-1">
+              {/* Background Track */}
+              <div className="absolute inset-0 rounded-full bg-white/15" />
+
+              {/* Buffer Bar */}
+              <div
+                className="absolute inset-y-0 left-0 rounded-full bg-white/40 transition-[width] duration-300"
+                style={{ width: `${bufferedProgress}%` }}
+              />
+
+              {/* Active Progress */}
+              <div
+                className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-150"
+                style={{
+                  width: `${progressPercent}%`,
+                  backgroundColor: "var(--accent-color)",
+                }}
+              />
+
+              {/* Loading Shimmer */}
+              {isLoading && (
+                <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-full">
+                  <span className="buffer-shimmer absolute inset-y-0 w-1/3" />
+                </div>
+              )}
+
+              {/* Seek Input */}
+              <input
+                type="range"
+                min="0"
+                max={duration || 100}
+                value={Math.min(progress, duration || 100)}
+                onChange={seekAudio}
+                disabled={isLoading || !duration}
+                className="buffered-seek-input absolute inset-0 z-10 h-full w-full cursor-pointer disabled:cursor-wait"
+              />
+            </div>
 
             <span>{formatTime(duration)}</span>
           </div>
@@ -483,20 +568,48 @@ export default function MusicPlayer({
           </span>
         </div>
 
-        {/* Mobile Progress */}
+        {/* Mobile Buffered Progress */}
         <div className="px-3 pb-2 md:hidden">
           <div className="flex items-center gap-2 text-[9px] tabular-nums text-zinc-500">
             <span>{formatTime(progress)}</span>
 
-            <input
-              type="range"
-              min="0"
-              max={duration || 100}
-              value={Math.min(progress, duration || 100)}
-              onChange={seekAudio}
-              style={progressStyle}
-              className="range-slider h-1 min-w-0 flex-1"
-            />
+            <div className="relative h-1.5 min-w-0 flex-1">
+              {/* Background Track */}
+              <div className="absolute inset-0 rounded-full bg-white/15" />
+
+              {/* Buffer Bar */}
+              <div
+                className="absolute inset-y-0 left-0 rounded-full bg-white/40 transition-[width] duration-300"
+                style={{ width: `${bufferedProgress}%` }}
+              />
+
+              {/* Active Progress */}
+              <div
+                className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-150"
+                style={{
+                  width: `${progressPercent}%`,
+                  backgroundColor: "var(--accent-color)",
+                }}
+              />
+
+              {/* Loading Shimmer */}
+              {isLoading && (
+                <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-full">
+                  <span className="buffer-shimmer absolute inset-y-0 w-1/3" />
+                </div>
+              )}
+
+              {/* Seek Input */}
+              <input
+                type="range"
+                min="0"
+                max={duration || 100}
+                value={Math.min(progress, duration || 100)}
+                onChange={seekAudio}
+                disabled={isLoading || !duration}
+                className="buffered-seek-input absolute inset-0 z-10 h-full w-full cursor-pointer disabled:cursor-wait"
+              />
+            </div>
 
             <span>{formatTime(duration)}</span>
           </div>
@@ -624,23 +737,53 @@ export default function MusicPlayer({
               )}
             </div>
 
-            {/* Progress */}
+            
+            {/* Buffered Progress */}
             <div className="mt-8">
-              <input
-                type="range"
-                min="0"
-                max={duration || 100}
-                value={Math.min(progress, duration || 100)}
-                onChange={seekAudio}
-                style={progressStyle}
-                className="range-slider h-1.5 w-full"
-              />
+              <div className="relative h-1.5 w-full">
+                {/* Background Track */}
+                <div className="absolute inset-0 rounded-full bg-white/15" />
+
+                {/* Buffer Bar */}
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full bg-white/40 transition-[width] duration-300"
+                  style={{ width: `${bufferedProgress}%` }}
+                />
+
+                {/* Active Progress - Accent Color */}
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-150"
+                  style={{
+                    width: `${progressPercent}%`,
+                    backgroundColor: "var(--accent-color)",
+                  }}
+                />
+
+                {/* Loading Shimmer */}
+                {isLoading && (
+                  <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-full">
+                    <span className="buffer-shimmer absolute inset-y-0 w-1/3" />
+                  </div>
+                )}
+
+                {/* Seek Input */}
+                <input
+                  type="range"
+                  min="0"
+                  max={duration || 100}
+                  value={Math.min(progress, duration || 100)}
+                  onChange={seekAudio}
+                  disabled={isLoading || !duration}
+                  className="buffered-seek-input absolute inset-0 z-10 h-full w-full cursor-pointer disabled:cursor-wait"
+                />
+              </div>
 
               <div className="mt-2 flex justify-between text-[11px] tabular-nums text-zinc-500">
                 <span>{formatTime(progress)}</span>
                 <span>{formatTime(duration)}</span>
               </div>
             </div>
+
 
             {/* Main Controls */}
             <div className="mt-5 flex items-center justify-between">
