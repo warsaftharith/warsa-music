@@ -93,7 +93,7 @@ Make sure you have installed:
 **1. Clone the repository**
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY
+gh repo clone warsaftharith/warsa-music
 ```
 
 **2. Navigate to the project directory**
