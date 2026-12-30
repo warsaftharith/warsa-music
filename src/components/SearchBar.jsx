@@ -8,7 +8,7 @@ export default function SearchBar({ value, onChange }) {
       <input
         value={value}
         onChange={onChange}
-        placeholder="Search your music..."
+        placeholder="Search music..."
         className="w-full min-w-0 bg-transparent text-xs text-white outline-none placeholder:text-zinc-600"
       />
     </div>
