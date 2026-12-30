@@ -41,12 +41,29 @@ export default function MainLayout({
   const isLight = theme === "light";
 
   // Detect Installed PWA
-  const [isInstalled, setIsInstalled] = useState(false);
+ 
+  // Detect Installed PWA
+  const [isInstalled, setIsInstalled] = useState(() => {
+    if (typeof window === "undefined") return false;
+
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches ||
+      window.matchMedia("(display-mode: minimal-ui)").matches ||
+      window.navigator.standalone === true
+    );
+  });
 
   useEffect(() => {
+    const mediaQueries = [
+      window.matchMedia("(display-mode: standalone)"),
+      window.matchMedia("(display-mode: fullscreen)"),
+      window.matchMedia("(display-mode: minimal-ui)"),
+    ];
+
     const checkInstalled = () => {
       const installed =
-        window.matchMedia("(display-mode: standalone)").matches ||
+        mediaQueries.some((query) => query.matches) ||
         window.navigator.standalone === true;
 
       setIsInstalled(installed);
@@ -54,19 +71,31 @@ export default function MainLayout({
 
     checkInstalled();
 
-    const mediaQuery = window.matchMedia(
-      "(display-mode: standalone)"
-    );
-
-    mediaQuery.addEventListener("change", checkInstalled);
+    mediaQueries.forEach((query) => {
+      if (query.addEventListener) {
+        query.addEventListener("change", checkInstalled);
+      } else {
+        query.addListener(checkInstalled);
+      }
+    });
 
     window.addEventListener("appinstalled", checkInstalled);
+    window.addEventListener("pageshow", checkInstalled);
 
     return () => {
-      mediaQuery.removeEventListener("change", checkInstalled);
+      mediaQueries.forEach((query) => {
+        if (query.removeEventListener) {
+          query.removeEventListener("change", checkInstalled);
+        } else {
+          query.removeListener(checkInstalled);
+        }
+      });
+
       window.removeEventListener("appinstalled", checkInstalled);
+      window.removeEventListener("pageshow", checkInstalled);
     };
   }, []);
+
 
   return (
     <div
