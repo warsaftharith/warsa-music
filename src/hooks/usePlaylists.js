@@ -7,7 +7,7 @@ export default function usePlaylists() {
     []
   );
 
-  function createPlaylist(name) {
+  function createPlaylist(name, cover = "") {
     const cleanName = name?.trim();
 
     if (!cleanName) return;
@@ -15,6 +15,7 @@ export default function usePlaylists() {
     const newPlaylist = {
       id: Date.now(),
       name: cleanName,
+      cover: cover || "",
       trackIds: [],
     };
 

@@ -1,22 +1,61 @@
 
-import { Music2, ListMusic } from "lucide-react";
+import {
+  Music2,
+  ListMusic,
+  Play,
+} from "lucide-react";
 
-export default function PlaylistPage({ playlist, tracks, onPlay }) {
+import DownloadIcon from "../components/download-icons/DownloadIcon";
+import DownloadProgressIcon from "../components/download-icons/DownloadProgressIcon";
+import DownloadCompleteIcon from "../components/download-icons/DownloadCompleteIcon";
+
+export default function PlaylistPage({
+  playlist,
+  tracks = [],
+  onPlay,
+  onDownload,
+  isDownloaded,
+  isDownloading,
+  getDownloadProgress,
+  isInstalled = false,
+}) {
   if (!playlist) return null;
 
   const accentStyle = {
     color: "var(--accent-color)",
   };
 
+  async function handleDownload(track) {
+    if (
+      !isInstalled ||
+      !track ||
+      isDownloaded?.(track.id) ||
+      isDownloading?.(track.id)
+    ) {
+      return;
+    }
+
+    await onDownload?.(track);
+  }
+
   return (
     <section>
       {/* Playlist Header */}
       <div className="mb-7">
-        <div
-          className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/[0.06]"
-          style={accentStyle}
-        >
-          <ListMusic size={26} />
+        <div className="mb-5 flex h-32 w-32 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#303030] to-[#111111] sm:h-40 sm:w-40">
+          {playlist.cover ? (
+            <img
+              src={playlist.cover}
+              alt={`${playlist.name} cover`}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <ListMusic
+              size={48}
+              strokeWidth={1.2}
+              className="text-zinc-500"
+            />
+          )}
         </div>
 
         <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
@@ -37,47 +76,121 @@ export default function PlaylistPage({ playlist, tracks, onPlay }) {
 
       {/* Track List */}
       <div className="space-y-2">
-        {tracks.map((track) => (
-          <button
-            key={track.id}
-            onClick={() => onPlay(track)}
-            className="group flex w-full items-center gap-4 rounded-xl p-3 text-left transition hover:bg-white/[0.05]"
-          >
-            {/* Track Cover */}
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/[0.05]">
-              {track.cover ? (
-                <img
-                  src={track.cover}
-                  alt={track.title}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <Music2
-                  size={20}
-                  className="text-zinc-400 transition group-hover:text-white"
-                />
-              )}
-            </div>
+        {tracks.map((track) => {
+          const downloaded = isDownloaded?.(track.id) ?? false;
+          const downloading = isDownloading?.(track.id) ?? false;
 
-            {/* Track Information */}
-            <div className="min-w-0">
-              <p
-                className="truncate text-sm font-semibold text-white transition group-hover:text-[var(--accent-color)]"
+          const downloadInfo = getDownloadProgress?.(track.id);
+
+          const downloadPercent =
+            typeof downloadInfo?.percent === "number"
+              ? downloadInfo.percent
+              : null;
+
+          return (
+            <div
+              key={track.id}
+              className="group flex w-full items-center gap-3 rounded-xl p-3 transition hover:bg-white/[0.05] sm:gap-4"
+            >
+              {/* Track Cover */}
+              <button
+                type="button"
+                onClick={() => onPlay?.(track)}
+                aria-label={`Play ${track.title}`}
+                className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/[0.05]"
               >
-                {track.title}
-              </p>
+                {track.cover ? (
+                  <img
+                    src={track.cover}
+                    alt={track.title}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Music2
+                    size={20}
+                    className="text-zinc-400 transition group-hover:text-white"
+                  />
+                )}
+              </button>
 
-              <p className="mt-1 truncate text-xs text-zinc-500">
-                {track.artist}
-              </p>
+              {/* Track Information */}
+              <button
+                type="button"
+                onClick={() => onPlay?.(track)}
+                className="min-w-0 flex-1 text-left"
+              >
+                <p className="truncate text-sm font-semibold text-white transition group-hover:text-[var(--accent-color)]">
+                  {track.title}
+                </p>
+
+                <p className="mt-1 truncate text-xs text-zinc-500">
+                  {track.artist}
+                </p>
+              </button>
+
+              {/* Download - khusus PWA */}
+              {isInstalled && (
+                <div className="flex shrink-0 items-center">
+                  {downloaded ? (
+                    <span
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-emerald-400"
+                      title="Sudah di-download"
+                      aria-label="Sudah di-download"
+                    >
+                      <DownloadCompleteIcon size={23} />
+                    </span>
+                  ) : downloading ? (
+                    <span
+                      className="flex h-9 w-9 items-center justify-center"
+                      title={
+                        downloadPercent !== null
+                          ? `Downloading ${Math.round(downloadPercent)}%`
+                          : "Sedang mengunduh"
+                      }
+                      aria-label="Sedang mengunduh"
+                    >
+                      {downloadPercent !== null ? (
+                        <DownloadProgressIcon
+                          size={30}
+                          progress={downloadPercent}
+                        />
+                      ) : (
+                        <DownloadIcon size={15} />
+                      )}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleDownload(track)}
+                      disabled={!onDownload}
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-default"
+                      title="Download lagu"
+                      aria-label={`Download ${track.title}`}
+                    >
+                      <DownloadIcon size={30} />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Play Button */}
+              <button
+                type="button"
+                onClick={() => onPlay?.(track)}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
+                title="Play track"
+                aria-label={`Play ${track.title}`}
+              >
+                <Play size={17} fill="currentColor" />
+              </button>
             </div>
-          </button>
-        ))}
+          );
+        })}
 
         {/* Empty Playlist */}
         {tracks.length === 0 && (
           <p className="rounded-xl bg-white/[0.03] p-8 text-center text-sm text-zinc-500">
-            Playlist ini masih kosong. Fitur menambahkan lagu akan kita buat berikutnya.
+            Playlist ini masih kosong. Tambahkan lagu dari halaman Home atau My Collection.
           </p>
         )}
       </div>

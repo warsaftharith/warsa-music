@@ -115,12 +115,21 @@ export default function PlaylistsPage({
                   onClick={() => setActivePage(`playlist-${playlist.id}`)}
                   className="block w-full min-w-0 text-left"
                 >
-                  <div className="mb-3 flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border border-white/[0.06] bg-gradient-to-br from-[#303030] to-[#111111] sm:mb-4 sm:rounded-xl">
-                    <ListMusic
-                      size={42}
-                      strokeWidth={1.2}
-                      className="text-zinc-500 transition-colors group-hover:text-white sm:size-[54px]"
-                    />
+                  <div className="relative mb-3 flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border border-white/[0.06] bg-gradient-to-br from-[#303030] to-[#111111] sm:mb-4 sm:rounded-xl">
+                    {playlist.cover ? (
+                      <img
+                        src={playlist.cover}
+                        alt={`${playlist.name} cover`}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <ListMusic
+                        size={42}
+                        strokeWidth={1.2}
+                        className="text-zinc-500 transition-colors group-hover:text-white sm:size-[54px]"
+                      />
+                    )}
                   </div>
 
                   <h3

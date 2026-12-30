@@ -1,10 +1,69 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { tracks } from "../data/tracks";
+import { getDownloadedTrack } from "../utils/downloadStorage";
 
 export default function useMusicPlayer(availableTracks = tracks) {
-  const [currentTrack, setCurrentTrack] = useState(null);
+  const [selectedTrack, setSelectedTrack] = useState(null);
+  const [playableTrack, setPlayableTrack] = useState(null);
   const [playbackQueue, setPlaybackQueue] = useState(availableTracks);
+
+  // Resolve audio source: IndexedDB first, online URL as fallback.
+  useEffect(() => {
+    if (!selectedTrack) {
+      setPlayableTrack(null);
+      return;
+    }
+
+    let cancelled = false;
+    let objectUrl = null;
+
+    setPlayableTrack(null);
+
+    async function resolveAudioSource() {
+      try {
+        const downloaded = await getDownloadedTrack(selectedTrack.id);
+
+        if (cancelled) return;
+
+        if (downloaded?.blob) {
+          objectUrl = URL.createObjectURL(downloaded.blob);
+
+          setPlayableTrack({
+            ...selectedTrack,
+            src: objectUrl,
+            isOfflinePlayback: true,
+          });
+
+          return;
+        }
+
+        setPlayableTrack({
+          ...selectedTrack,
+          isOfflinePlayback: false,
+        });
+      } catch (error) {
+        console.error("Gagal memeriksa download lokal:", error);
+
+        if (!cancelled) {
+          setPlayableTrack({
+            ...selectedTrack,
+            isOfflinePlayback: false,
+          });
+        }
+      }
+    }
+
+    resolveAudioSource();
+
+    return () => {
+      cancelled = true;
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [selectedTrack]);
 
   function playTrack(track, queueTracks = availableTracks) {
     if (!track) return;
@@ -22,37 +81,37 @@ export default function useMusicPlayer(availableTracks = tracks) {
       : [...validQueue, track];
 
     setPlaybackQueue(nextQueue);
-    setCurrentTrack(track);
+    setSelectedTrack(track);
   }
 
   // repeatAll = true means repeat the entire current queue.
   function nextTrack(shuffle = false, repeatAll = false) {
-    const queue = currentTrack
+    const queue = selectedTrack
       ? playbackQueue
       : availableTracks;
 
     if (!queue.length) {
-      setCurrentTrack(null);
+      setSelectedTrack(null);
       return;
     }
 
-    if (!currentTrack) {
-      setCurrentTrack(queue[0]);
+    if (!selectedTrack) {
+      setSelectedTrack(queue[0]);
       return;
     }
 
     const currentIndex = queue.findIndex(
-      (track) => track.id === currentTrack.id
+      (track) => track.id === selectedTrack.id
     );
 
     if (currentIndex === -1) {
-      setCurrentTrack(null);
+      setSelectedTrack(null);
       return;
     }
 
     if (shuffle && queue.length > 1) {
       const possibleTracks = queue.filter(
-        (track) => track.id !== currentTrack.id
+        (track) => track.id !== selectedTrack.id
       );
 
       const randomTrack =
@@ -60,7 +119,7 @@ export default function useMusicPlayer(availableTracks = tracks) {
           Math.floor(Math.random() * possibleTracks.length)
         ];
 
-      setCurrentTrack(randomTrack);
+      setSelectedTrack(randomTrack);
       return;
     }
 
@@ -68,46 +127,46 @@ export default function useMusicPlayer(availableTracks = tracks) {
 
     if (nextIndex >= queue.length) {
       if (repeatAll) {
-        setCurrentTrack(queue[0]);
+        setSelectedTrack(queue[0]);
       } else {
-        setCurrentTrack(null);
+        setSelectedTrack(null);
       }
 
       return;
     }
 
-    setCurrentTrack(queue[nextIndex]);
+    setSelectedTrack(queue[nextIndex]);
   }
 
   function previousTrack() {
-    const queue = currentTrack
+    const queue = selectedTrack
       ? playbackQueue
       : availableTracks;
 
     if (!queue.length) return;
 
-    if (!currentTrack) {
-      setCurrentTrack(queue[0]);
+    if (!selectedTrack) {
+      setSelectedTrack(queue[0]);
       return;
     }
 
     const currentIndex = queue.findIndex(
-      (track) => track.id === currentTrack.id
+      (track) => track.id === selectedTrack.id
     );
 
     if (currentIndex === -1) {
-      setCurrentTrack(null);
+      setSelectedTrack(null);
       return;
     }
 
     const previousIndex =
       (currentIndex - 1 + queue.length) % queue.length;
 
-    setCurrentTrack(queue[previousIndex]);
+    setSelectedTrack(queue[previousIndex]);
   }
 
   return {
-    currentTrack,
+    currentTrack: playableTrack,
     playTrack,
     nextTrack,
     previousTrack,

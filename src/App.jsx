@@ -1,6 +1,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Music2, X } from "lucide-react";
+import {
+  Music2,
+  X,
+  ImagePlus,
+  Trash2,
+} from "lucide-react";
 
 // Layout
 import MainLayout from "./layouts/MainLayout";
@@ -14,6 +19,7 @@ import usePlaylists from "./hooks/usePlaylists";
 import useMusicPlayer from "./hooks/useMusicPlayer";
 import useAppLoading from "./hooks/useAppLoading";
 import useSettings from "./hooks/useSettings";
+import useDownloads from "./hooks/useDownloads";
 
 // Pages
 import Home from "./pages/Home";
@@ -24,6 +30,7 @@ import PlaylistPage from "./pages/Playlist";
 import SettingsPage from "./pages/Settings";
 import PlaylistsPage from "./pages/Playlists";
 import ArtistPage from "./pages/Artist";
+import DownloadManager from "./pages/DownloadManager";
 
 // Data
 import { tracks } from "./data/tracks";
@@ -31,6 +38,122 @@ import { artists } from "./data/artists";
 
 const STORAGE_URL =
   "https://raw.githubusercontent.com/warsaftharith/music-storage/main/data";
+
+const API_CACHE_KEY = "warsa_music_api_cache_v1";
+
+// Read API Cache
+function readStorageCache() {
+  try {
+    const cached = localStorage.getItem(API_CACHE_KEY);
+
+    if (!cached) {
+      return {
+        tracks: [],
+        artists: [],
+        albums: [],
+      };
+    }
+
+    const data = JSON.parse(cached);
+
+    return {
+      tracks: Array.isArray(data.tracks) ? data.tracks : [],
+      artists: Array.isArray(data.artists) ? data.artists : [],
+      albums: Array.isArray(data.albums) ? data.albums : [],
+    };
+  } catch (error) {
+    console.error("Gagal membaca API cache:", error);
+
+    return {
+      tracks: [],
+      artists: [],
+      albums: [],
+    };
+  }
+}
+
+// Save API Cache
+function saveStorageCache(partialData) {
+  try {
+    const currentCache = readStorageCache();
+
+    const updatedCache = {
+      ...currentCache,
+      ...partialData,
+    };
+
+    localStorage.setItem(
+      API_CACHE_KEY,
+      JSON.stringify(updatedCache)
+    );
+
+    return true;
+  } catch (error) {
+    console.error("Gagal menyimpan API cache:", error);
+    return false;
+  }
+}
+
+// Compress Playlist Image
+function compressPlaylistImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const image = new Image();
+
+      image.onload = () => {
+        const maxSize = 640;
+
+        const scale = Math.min(
+          1,
+          maxSize / Math.max(image.width, image.height)
+        );
+
+        const canvas = document.createElement("canvas");
+
+        canvas.width = Math.max(
+          1,
+          Math.round(image.width * scale)
+        );
+
+        canvas.height = Math.max(
+          1,
+          Math.round(image.height * scale)
+        );
+
+        const context = canvas.getContext("2d");
+
+        if (!context) {
+          reject(new Error("Gagal memproses gambar."));
+          return;
+        }
+
+        context.drawImage(
+          image,
+          0,
+          0,
+          canvas.width,
+          canvas.height
+        );
+
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      };
+
+      image.onerror = () => {
+        reject(new Error("Gambar tidak dapat dibaca."));
+      };
+
+      image.src = reader.result;
+    };
+
+    reader.onerror = () => {
+      reject(new Error("Gagal membaca gambar."));
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function App() {
   // App Loading
@@ -53,19 +176,159 @@ export default function App() {
   const [activePage, setActivePage] = useState("home");
   const [search, setSearch] = useState("");
 
+  // PWA Installed Detection
+  const [isInstalled, setIsInstalled] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(
+      "(display-mode: standalone)"
+    );
+
+    const checkInstalled = () => {
+      const installed =
+        mediaQuery.matches ||
+        window.navigator.standalone === true;
+
+      setIsInstalled(installed);
+    };
+
+    checkInstalled();
+
+    mediaQuery.addEventListener("change", checkInstalled);
+    window.addEventListener("appinstalled", checkInstalled);
+
+    return () => {
+      mediaQuery.removeEventListener("change", checkInstalled);
+      window.removeEventListener("appinstalled", checkInstalled);
+    };
+  }, []);
+
   // Additional Music Storage Data
-  const [additionalTracks, setAdditionalTracks] = useState([]);
-  const [additionalArtists, setAdditionalArtists] = useState([]);
-  const [additionalAlbums, setAdditionalAlbums] = useState([]);
+  const [initialStorageCache] = useState(readStorageCache);
+
+  const [additionalTracks, setAdditionalTracks] = useState(
+    initialStorageCache.tracks
+  );
+
+  const [additionalArtists, setAdditionalArtists] = useState(
+    initialStorageCache.artists
+  );
+
+  const [additionalAlbums, setAdditionalAlbums] = useState(
+    initialStorageCache.albums
+  );
 
   // Music Storage Loading States
-  const [isTracksLoading, setIsTracksLoading] = useState(true);
+  const [isTracksLoading, setIsTracksLoading] = useState(
+    initialStorageCache.tracks.length === 0
+  );
 
   const [isArtistsAlbumsLoading, setIsArtistsAlbumsLoading] =
-    useState(true);
+    useState(
+      initialStorageCache.artists.length === 0 &&
+      initialStorageCache.albums.length === 0
+    );
 
   const isStorageLoading =
     isTracksLoading || isArtistsAlbumsLoading;
+  
+  // Download Manager
+  const {
+    downloads,
+    storage,
+    totalDownloadSize,
+    isLoading: isDownloadsLoading,
+    refreshDownloads,
+    download: downloadTrackFromApp,
+    isDownloaded,
+    isDownloading,
+    getDownloadProgress,
+    removeDownload,
+    removeAllDownloads,
+  } = useDownloads();
+
+
+  // Artist Download State
+  const [downloadingArtistId, setDownloadingArtistId] =
+    useState(null);
+
+  // Handle Track Download
+  async function handleDownloadTrack(track) {
+    try {
+      await downloadTrackFromApp(track);
+    } catch (error) {
+      console.error("Download track error:", error);
+      alert(error.message || "Gagal mengunduh lagu.");
+    }
+  }
+
+  // Download All Artist Tracks
+  async function handleDownloadAllArtist(artist, artistTracks) {
+    if (
+      !artist ||
+      !Array.isArray(artistTracks) ||
+      artistTracks.length === 0 ||
+      downloadingArtistId
+    ) {
+      return;
+    }
+
+    setDownloadingArtistId(artist.id);
+
+    let successCount = 0;
+    let skippedCount = 0;
+    const failedTracks = [];
+
+    try {
+      // Download satu per satu agar tidak membebani koneksi.
+      for (const track of artistTracks) {
+        // Lewati lagu yang sudah ada di Download Manager.
+        if (isDownloaded(track.id)) {
+          skippedCount++;
+          continue;
+        }
+
+        try {
+          await downloadTrackFromApp(track);
+          successCount++;
+        } catch (error) {
+          console.error(
+            `Gagal mengunduh ${track.title}:`,
+            error
+          );
+
+          failedTracks.push(track.title);
+        }
+      }
+
+      await refreshDownloads();
+
+      // Tampilkan hasil setelah seluruh proses selesai.
+      if (failedTracks.length > 0) {
+        alert(
+          `Download ${artist.name} selesai.\n\n` +
+          `Berhasil: ${successCount} lagu\n` +
+          `Sudah tersedia: ${skippedCount} lagu\n` +
+          `Gagal: ${failedTracks.length} lagu\n\n` +
+          `Lagu yang gagal:\n${failedTracks.join("\n")}`
+        );
+      } else {
+        alert(
+          `Download ${artist.name} selesai!\n\n` +
+          `Berhasil diunduh: ${successCount} lagu\n` +
+          `Sudah tersedia: ${skippedCount} lagu`
+        );
+      }
+    } catch (error) {
+      console.error("Artist download error:", error);
+      alert(
+        error.message ||
+        `Gagal mengunduh lagu dari ${artist.name}.`
+      );
+    } finally {
+      setDownloadingArtistId(null);
+    }
+  }
 
   // Fetch Additional Tracks
   useEffect(() => {
@@ -97,6 +360,10 @@ export default function App() {
         );
 
         setAdditionalTracks(validTracks);
+
+        saveStorageCache({
+          tracks: validTracks,
+        });
       } catch (error) {
         if (error.name !== "AbortError") {
           console.error("Additional music error:", error);
@@ -159,6 +426,11 @@ export default function App() {
 
         setAdditionalArtists(validArtists);
         setAdditionalAlbums(validAlbums);
+
+        saveStorageCache({
+          artists: validArtists,
+          albums: validAlbums,
+        });
       } catch (error) {
         if (error.name !== "AbortError") {
           console.error(
@@ -222,6 +494,17 @@ export default function App() {
   const [newPlaylistName, setNewPlaylistName] =
     useState("");
 
+  const [newPlaylistImage, setNewPlaylistImage] =
+    useState(null);
+
+  const [newPlaylistPreview, setNewPlaylistPreview] =
+    useState("");
+
+  const [isCreatingPlaylist, setIsCreatingPlaylist] =
+    useState(false);
+
+  const imageInputRef = useRef(null);
+
   // Preserve Main Content Scroll Position
   const mainScrollPosition = useRef(0);
 
@@ -234,18 +517,14 @@ export default function App() {
 
     if (!main) return;
 
-    // Save Current Scroll Position
     mainScrollPosition.current = main.scrollTop;
 
-    // Prevent Background Scrolling
     const previousOverflow = main.style.overflowY;
     main.style.overflowY = "hidden";
 
     return () => {
-      // Restore Previous Scroll Behavior
       main.style.overflowY = previousOverflow;
 
-      // Restore Scroll Position
       requestAnimationFrame(() => {
         main.scrollTop = mainScrollPosition.current;
       });
@@ -317,6 +596,8 @@ export default function App() {
   // Open Create Playlist Modal
   function createPlaylist() {
     setNewPlaylistName("");
+    setNewPlaylistImage(null);
+    setNewPlaylistPreview("");
     setShowCreatePlaylist(true);
   }
 
@@ -326,16 +607,83 @@ export default function App() {
 
     setShowCreatePlaylist(false);
     setNewPlaylistName("");
+    setNewPlaylistImage(null);
+    setNewPlaylistPreview("");
+    setIsCreatingPlaylist(false);
+
+    if (imageInputRef.current) {
+      imageInputRef.current.value = "";
+    }
+  }
+
+  // Handle Playlist Image Selection
+  function handlePlaylistImageChange(event) {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("File harus berupa gambar.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 8 * 1024 * 1024) {
+      alert("Ukuran gambar maksimal 8 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setNewPlaylistImage(file);
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      setNewPlaylistPreview(reader.result);
+    };
+
+    reader.onerror = () => {
+      alert("Gagal membaca gambar.");
+      setNewPlaylistImage(null);
+      setNewPlaylistPreview("");
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+  // Remove Selected Playlist Image
+  function removePlaylistImage() {
+    setNewPlaylistImage(null);
+    setNewPlaylistPreview("");
+
+    if (imageInputRef.current) {
+      imageInputRef.current.value = "";
+    }
   }
 
   // Save New Playlist
-  function handleCreatePlaylist() {
+  async function handleCreatePlaylist() {
     const name = newPlaylistName.trim();
 
-    if (!name) return;
+    if (!name || isCreatingPlaylist) return;
 
-    addNewPlaylist(name);
-    closeCreatePlaylist();
+    setIsCreatingPlaylist(true);
+
+    try {
+      let cover = "";
+
+      if (newPlaylistImage) {
+        cover = await compressPlaylistImage(newPlaylistImage);
+      }
+
+      addNewPlaylist(name, cover);
+
+      closeCreatePlaylist();
+    } catch (error) {
+      console.error("Create playlist error:", error);
+      alert(error.message || "Gagal membuat playlist.");
+      setIsCreatingPlaylist(false);
+    }
   }
 
   // Delete Playlist
@@ -365,6 +713,13 @@ export default function App() {
     setActivePage("home");
   }
 
+  // Open Download Manager
+  function handleOpenDownloads() {
+    setSearch("");
+    setActivePage("downloads");
+    refreshDownloads();
+  }
+
   // Selected Playlist
   const selectedPlaylist = playlists.find(
     (playlist) =>
@@ -377,26 +732,32 @@ export default function App() {
       `artist-${artist.id}` === activePage
   );
 
+  // Shared Home Props
+  const homeProps = {
+    tracks: allTracks,
+    artists: allArtists,
+    isStorageLoading,
+    onPlay: playTrack,
+    onDownload: handleDownloadTrack,
+    isDownloaded,
+    isDownloading,
+    getDownloadProgress,
+    isInstalled,
+    playlists,
+    onAddTrackToPlaylist: addTrackToPlaylist,
+    onCreatePlaylist: createPlaylist,
+    onOpenArtist: (artistId) =>
+      setActivePage(`artist-${artistId}`),
+  };
+
   // Page Rendering
   function renderPage() {
     // Home
     if (activePage === "home") {
-      return (
-        <Home
-          tracks={allTracks}
-          artists={allArtists}
-          isStorageLoading={isStorageLoading}
-          onPlay={playTrack}
-          playlists={playlists}
-          onAddTrackToPlaylist={addTrackToPlaylist}
-          onCreatePlaylist={createPlaylist}
-          onOpenArtist={(artistId) =>
-            setActivePage(`artist-${artistId}`)
-          }
-        />
-      );
+      return <Home {...homeProps} />;
     }
 
+    
     // Discover
     if (activePage === "discover") {
       return (
@@ -409,16 +770,31 @@ export default function App() {
             setSearch("");
             setActivePage(`artist-${artistId}`);
           }}
+
+          // Download - khusus PWA
+          onDownload={handleDownloadTrack}
+          isDownloaded={isDownloaded}
+          isDownloading={isDownloading}
+          getDownloadProgress={getDownloadProgress}
+          isInstalled={isInstalled}
+
+          // Favorites - website dan PWA
+          isFavorite={isFavorite}
+          onToggleFavorite={toggleFavorite}
         />
       );
     }
+
 
     // Library
     if (activePage === "library") {
       return (
         <LibraryPage
-          tracks={allTracks}
+          tracks={downloads}
           onPlay={playTrack}
+          playlists={playlists}
+          onAddTrackToPlaylist={addTrackToPlaylist}
+          onCreatePlaylist={createPlaylist}
         />
       );
     }
@@ -429,6 +805,11 @@ export default function App() {
         <FavoritesPage
           tracks={favoriteTracks}
           onPlay={playTrack}
+          onDownload={handleDownloadTrack}
+          isDownloaded={isDownloaded}
+          isDownloading={isDownloading}
+          getDownloadProgress={getDownloadProgress}
+          isInstalled={isInstalled}
         />
       );
     }
@@ -446,6 +827,21 @@ export default function App() {
       );
     }
 
+    // Download Manager
+    if (activePage === "downloads") {
+      return (
+        <DownloadManager
+          downloads={downloads}
+          storage={storage}
+          totalDownloadSize={totalDownloadSize}
+          isLoading={isDownloadsLoading}
+          onDelete={removeDownload}
+          onDeleteAll={removeAllDownloads}
+          onRefresh={refreshDownloads}
+        />
+      );
+    }
+
     // Artist Page
     if (selectedArtist) {
       const artistTracks = allTracks.filter((track) =>
@@ -458,6 +854,20 @@ export default function App() {
           tracks={artistTracks}
           onPlay={(track) => playTrack(track, artistTracks)}
           onBack={() => setActivePage("home")}
+          onDownload={handleDownloadTrack}
+          onDownloadAll={(tracksToDownload) =>
+            handleDownloadAllArtist(
+              selectedArtist,
+              tracksToDownload
+            )
+          }
+          isDownloaded={isDownloaded}
+          isDownloading={isDownloading}
+          getDownloadProgress={getDownloadProgress}
+          isDownloadingAll={
+            downloadingArtistId === selectedArtist.id
+          }
+          isInstalled={isInstalled}
         />
       );
     }
@@ -473,6 +883,11 @@ export default function App() {
           playlist={selectedPlaylist}
           tracks={playlistTracks}
           onPlay={playTrack}
+          onDownload={handleDownloadTrack}
+          isDownloaded={isDownloaded}
+          isDownloading={isDownloading}
+          getDownloadProgress={getDownloadProgress}
+          isInstalled={isInstalled}
         />
       );
     }
@@ -493,20 +908,7 @@ export default function App() {
     }
 
     // Default Page
-    return (
-      <Home
-        tracks={allTracks}
-        artists={allArtists}
-        isStorageLoading={isStorageLoading}
-        onPlay={playTrack}
-        playlists={playlists}
-        onAddTrackToPlaylist={addTrackToPlaylist}
-        onCreatePlaylist={createPlaylist}
-        onOpenArtist={(artistId) =>
-          setActivePage(`artist-${artistId}`)
-        }
-      />
-    );
+    return <Home {...homeProps} />;
   }
 
   return (
@@ -544,6 +946,14 @@ export default function App() {
         onToggleFavorite={() =>
           toggleFavorite(currentTrack?.id)
         }
+        onOpenDownloads={handleOpenDownloads}
+        downloadCount={downloads.length}
+        onDownload={handleDownloadTrack}
+        isDownloaded={isDownloaded}
+        isDownloading={isDownloading}
+        getDownloadProgress={getDownloadProgress}
+        isInstalled={isInstalled}
+        theme={settings.theme}
       >
         {renderPage()}
       </MainLayout>
@@ -570,6 +980,7 @@ export default function App() {
           >
             {/* Close Button */}
             <button
+              type="button"
               onClick={closeCreatePlaylist}
               className="absolute right-4 top-4 rounded-lg p-2 text-zinc-500 transition hover:bg-white/10 hover:text-white"
               aria-label="Close modal"
@@ -596,14 +1007,15 @@ export default function App() {
               </p>
             </div>
 
-            {/* Playlist Name Input */}
+            {/* Create Playlist Form */}
             <form
               onSubmit={(event) => {
                 event.preventDefault();
                 handleCreatePlaylist();
               }}
             >
-              <div className="mb-6">
+              {/* Playlist Name Input */}
+              <div className="mb-5">
                 <label
                   htmlFor="playlist-name"
                   className="mb-2 block text-xs font-medium uppercase tracking-wider text-zinc-400"
@@ -620,6 +1032,7 @@ export default function App() {
                   }
                   placeholder="My awesome playlist..."
                   maxLength={50}
+                  autoComplete="off"
                   className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/30 focus:bg-white/[0.08]"
                 />
 
@@ -628,22 +1041,110 @@ export default function App() {
                 </p>
               </div>
 
+              {/* Playlist Cover Upload */}
+              <div className="mb-6">
+                <div className="mb-3 flex items-center justify-between">
+                  <label className="block text-xs font-medium uppercase tracking-wider text-zinc-400">
+                    Playlist Cover
+                  </label>
+
+                  <span className="text-[10px] text-zinc-600">
+                    Optional
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-4">
+                  {/* Image Preview */}
+                  <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.05]">
+                    {newPlaylistPreview ? (
+                      <img
+                        src={newPlaylistPreview}
+                        alt="Playlist cover preview"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center gap-2 text-zinc-600">
+                        <Music2 size={30} />
+                        <span className="text-[9px]">
+                          No Cover
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Upload Controls */}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-zinc-300">
+                      {newPlaylistImage
+                        ? newPlaylistImage.name
+                        : "Choose your cover"}
+                    </p>
+
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-600">
+                      JPG, PNG, WEBP
+                      <br />
+                      Maximum size 8 MB
+                    </p>
+
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          imageInputRef.current?.click()
+                        }
+                        className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.12] hover:text-white"
+                      >
+                        <ImagePlus size={15} />
+                        {newPlaylistImage
+                          ? "Change Image"
+                          : "Choose Image"}
+                      </button>
+
+                      {newPlaylistImage && (
+                        <button
+                          type="button"
+                          onClick={removePlaylistImage}
+                          className="inline-flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-400 transition hover:bg-red-500/20"
+                        >
+                          <Trash2 size={14} />
+                          Remove
+                        </button>
+                      )}
+                    </div>
+
+                    <input
+                      ref={imageInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePlaylistImageChange}
+                      className="hidden"
+                    />
+                  </div>
+                </div>
+              </div>
+
               {/* Actions */}
               <div className="flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={closeCreatePlaylist}
-                  className="rounded-xl px-4 py-2.5 text-sm text-zinc-400 transition hover:bg-white/[0.06] hover:text-white"
+                  disabled={isCreatingPlaylist}
+                  className="rounded-xl px-4 py-2.5 text-sm text-zinc-400 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-40"
                 >
                   Cancel
                 </button>
 
                 <button
                   type="submit"
-                  disabled={!newPlaylistName.trim()}
+                  disabled={
+                    !newPlaylistName.trim() ||
+                    isCreatingPlaylist
+                  }
                   className="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Create Playlist
+                  {isCreatingPlaylist
+                    ? "Creating..."
+                    : "Create Playlist"}
                 </button>
               </div>
             </form>

@@ -11,6 +11,8 @@ export default function useAppLoading() {
   useEffect(() => {
     let isMounted = true;
     let finishTimer;
+    let progressTimer;
+    let timeoutTimer;
 
     const imageSources = [
       ...tracks.map((track) => track.cover),
@@ -23,22 +25,22 @@ export default function useAppLoading() {
       return new Promise((resolve) => {
         const image = new Image();
         let completed = false;
+        let timeout;
 
-        const finish = async () => {
+        const finish = () => {
           if (completed) return;
-          completed = true;
 
-          try {
-            if (image.decode) await image.decode();
-          } catch {
-            // Tetap lanjut jika gambar gagal didekode.
-          }
+          completed = true;
+          clearTimeout(timeout);
 
           resolve();
         };
 
         image.onload = finish;
         image.onerror = finish;
+
+        timeout = setTimeout(finish, 4000);
+
         image.src = src;
 
         if (image.complete) finish();
@@ -46,9 +48,9 @@ export default function useAppLoading() {
     }
 
     async function loadApp() {
-      const minimumLoadingTime = new Promise((resolve) =>
-        setTimeout(resolve, 1800)
-      );
+      const startedAt = Date.now();
+      const minimumLoadingTime = 800;
+      const maximumLoadingTime = 4500;
 
       let completed = 0;
 
@@ -58,34 +60,71 @@ export default function useAppLoading() {
 
           completed += 1;
 
-          if (isMounted) {
-            const percentage =
-              uniqueImages.length === 0
-                ? 100
-                : Math.round((completed / uniqueImages.length) * 100);
+          if (!isMounted) return;
 
-            setProgress(percentage);
-          }
+          const percentage =
+            uniqueImages.length === 0
+              ? 85
+              : Math.round(
+                  (completed / uniqueImages.length) * 85
+                );
+
+          setProgress((previous) =>
+            Math.max(previous, percentage)
+          );
         })
       );
 
-      await Promise.all([preloadAllImages, minimumLoadingTime]);
+      // Batas waktu maksimal untuk preload.
+      const preloadTimeout = new Promise((resolve) => {
+        timeoutTimer = setTimeout(resolve, maximumLoadingTime);
+      });
+
+      // Tunggu minimum animasi dan preload,
+      // tetapi jangan pernah menunggu terlalu lama.
+      await Promise.all([
+        Promise.race([
+          preloadAllImages,
+          preloadTimeout,
+        ]),
+        new Promise((resolve) =>
+          setTimeout(resolve, minimumLoadingTime)
+        ),
+      ]);
 
       if (!isMounted) return;
+
+      clearTimeout(timeoutTimer);
 
       setProgress(100);
       setIsFadingOut(true);
 
       finishTimer = setTimeout(() => {
-        if (isMounted) setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }, 700);
     }
+
+    // Progress awal agar tidak terlihat diam.
+    setProgress(5);
+
+    progressTimer = setTimeout(() => {
+      if (isMounted) {
+        setProgress((previous) =>
+          Math.max(previous, 10)
+        );
+      }
+    }, 200);
 
     loadApp();
 
     return () => {
       isMounted = false;
+
       clearTimeout(finishTimer);
+      clearTimeout(progressTimer);
+      clearTimeout(timeoutTimer);
     };
   }, []);
 

@@ -1,5 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
+
 import {
   Play,
   Pause,
@@ -20,6 +21,10 @@ import {
   LoaderCircle,
 } from "lucide-react";
 
+import DownloadIcon from "./download-icons/DownloadIcon";
+import DownloadProgressIcon from "./download-icons/DownloadProgressIcon";
+import DownloadCompleteIcon from "./download-icons/DownloadCompleteIcon";
+
 const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 export default function MusicPlayer({
@@ -28,6 +33,13 @@ export default function MusicPlayer({
   onPrevious,
   isFavorite = false,
   onToggleFavorite,
+
+  // Download Props
+  onDownload,
+  isDownloaded,
+  isDownloading,
+  getDownloadProgress,
+  isInstalled = false,
 }) {
   const audioRef = useRef(null);
   const previousVolumeRef = useRef(0.7);
@@ -49,21 +61,51 @@ export default function MusicPlayer({
   function cycleRepeat() {
     setRepeatMode((current) => (current + 1) % 3);
   }
+
   const [expanded, setExpanded] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [showSpeed, setShowSpeed] = useState(false);
+
+  // Current Track Download Status
+  const trackIsDownloaded = currentTrack
+    ? Boolean(isDownloaded?.(currentTrack.id))
+    : false;
+
+  const trackIsDownloading = currentTrack
+    ? Boolean(isDownloading?.(currentTrack.id))
+    : false;
+
+  const trackDownloadProgress = currentTrack
+    ? getDownloadProgress?.(currentTrack.id)
+    : null;
+
+  const downloadPercent =
+    typeof trackDownloadProgress?.percent === "number"
+      ? trackDownloadProgress.percent
+      : null;
 
   const progressPercent = duration
     ? Math.min((progress / duration) * 100, 100)
     : 0;
 
-  const progressStyle = {
-    "--range-progress": `${progressPercent}%`,
-  };
-
   const volumeStyle = {
     "--range-progress": `${volume * 100}%`,
   };
+
+  // Download Track - khusus PWA
+  async function handleDownload() {
+    if (
+      !isInstalled ||
+      !currentTrack ||
+      !onDownload ||
+      trackIsDownloaded ||
+      trackIsDownloading
+    ) {
+      return;
+    }
+
+    await onDownload(currentTrack);
+  }
 
   // Update buffered progress
   function updateBufferedProgress() {
@@ -203,7 +245,6 @@ export default function MusicPlayer({
     function handleKeyDown(event) {
       const target = event.target;
 
-      // Jangan ganggu input, slider, atau area teks
       const isTyping =
         target instanceof HTMLElement &&
         target.closest(
@@ -212,14 +253,12 @@ export default function MusicPlayer({
 
       if (isTyping) return;
 
-      // Escape: Close expanded player
       if (event.key === "Escape") {
         setExpanded(false);
         setShowSpeed(false);
         return;
       }
 
-      // Space: Play / Pause
       if (event.code === "Space") {
         event.preventDefault();
 
@@ -230,7 +269,6 @@ export default function MusicPlayer({
         return;
       }
 
-      // M: Mute / Unmute
       if (event.key.toLowerCase() === "m") {
         event.preventDefault();
 
@@ -241,30 +279,24 @@ export default function MusicPlayer({
         return;
       }
 
-      // Arrow Up: Volume up
       if (event.key === "ArrowUp") {
         event.preventDefault();
-
         changeVolume(volume + 0.05);
         return;
       }
 
-      // Arrow Down: Volume down
       if (event.key === "ArrowDown") {
         event.preventDefault();
-
         changeVolume(volume - 0.05);
         return;
       }
 
-      // Arrow Right: Forward 10 seconds
       if (event.key === "ArrowRight") {
         event.preventDefault();
         seekBy(10);
         return;
       }
 
-      // Arrow Left: Backward 10 seconds
       if (event.key === "ArrowLeft") {
         event.preventDefault();
         seekBy(-10);
@@ -376,7 +408,7 @@ export default function MusicPlayer({
             />
           </button>
 
-          {/* Favorite */}
+          {/* Favorite - Website dan PWA */}
           {onToggleFavorite && (
             <button
               onClick={onToggleFavorite}
@@ -488,7 +520,7 @@ export default function MusicPlayer({
             >
               <SkipForward size={19} />
             </button>
-            
+
             <button
               onClick={cycleRepeat}
               className={
@@ -518,7 +550,6 @@ export default function MusicPlayer({
                 <Repeat size={17} />
               )}
             </button>
-
           </div>
 
           {/* Desktop Buffered Progress */}
@@ -526,16 +557,13 @@ export default function MusicPlayer({
             <span>{formatTime(progress)}</span>
 
             <div className="relative h-1.5 min-w-0 flex-1">
-              {/* Background Track */}
               <div className="absolute inset-0 rounded-full bg-white/15" />
 
-              {/* Buffer Bar */}
               <div
                 className="absolute inset-y-0 left-0 rounded-full bg-white/40 transition-[width] duration-300"
                 style={{ width: `${bufferedProgress}%` }}
               />
 
-              {/* Active Progress */}
               <div
                 className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-150"
                 style={{
@@ -544,14 +572,12 @@ export default function MusicPlayer({
                 }}
               />
 
-              {/* Loading Shimmer */}
               {isLoading && (
                 <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-full">
                   <span className="buffer-shimmer absolute inset-y-0 w-1/3" />
                 </div>
               )}
 
-              {/* Seek Input */}
               <input
                 type="range"
                 min="0"
@@ -604,16 +630,13 @@ export default function MusicPlayer({
             <span>{formatTime(progress)}</span>
 
             <div className="relative h-1.5 min-w-0 flex-1">
-              {/* Background Track */}
               <div className="absolute inset-0 rounded-full bg-white/15" />
 
-              {/* Buffer Bar */}
               <div
                 className="absolute inset-y-0 left-0 rounded-full bg-white/40 transition-[width] duration-300"
                 style={{ width: `${bufferedProgress}%` }}
               />
 
-              {/* Active Progress */}
               <div
                 className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-150"
                 style={{
@@ -622,14 +645,12 @@ export default function MusicPlayer({
                 }}
               />
 
-              {/* Loading Shimmer */}
               {isLoading && (
                 <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-full">
                   <span className="buffer-shimmer absolute inset-y-0 w-1/3" />
                 </div>
               )}
 
-              {/* Seek Input */}
               <input
                 type="range"
                 min="0"
@@ -752,35 +773,94 @@ export default function MusicPlayer({
                 </p>
               </div>
 
-              {onToggleFavorite && (
-                <button
-                  onClick={onToggleFavorite}
-                  className={isFavorite ? "" : "text-zinc-500 hover:text-white"}
-                  style={isFavorite ? accentStyle : undefined}
-                  aria-label="Toggle favorite"
-                >
-                  <Heart
-                    size={25}
-                    fill={isFavorite ? "currentColor" : "none"}
-                  />
-                </button>
-              )}
+              {/* Favorite + Download */}
+              <div className="flex shrink-0 items-center gap-4">
+                {onToggleFavorite && (
+                  <button
+                    onClick={onToggleFavorite}
+                    className={isFavorite ? "" : "text-zinc-500 hover:text-white"}
+                    style={isFavorite ? accentStyle : undefined}
+                    aria-label="Toggle favorite"
+                    title="Favorite"
+                  >
+                    <Heart
+                      size={25}
+                      fill={isFavorite ? "currentColor" : "none"}
+                    />
+                  </button>
+                )}
+
+                {/* Download - khusus PWA */}
+                {isInstalled && (
+                  <button
+                    type="button"
+                    onClick={handleDownload}
+                    disabled={
+                      !onDownload ||
+                      trackIsDownloaded ||
+                      trackIsDownloading
+                    }
+                    className="
+                      flex h-10 w-10 shrink-0
+                      items-center justify-center
+                      rounded-full
+                      transition-colors
+                      disabled:cursor-default
+                    "
+                    style={{
+                      color: trackIsDownloaded
+                        ? "#34d399"
+                        : "white",
+                    }}
+                    aria-label={
+                      trackIsDownloading
+                        ? "Downloading track"
+                        : trackIsDownloaded
+                          ? "Track downloaded"
+                          : "Download track"
+                    }
+                    title={
+                      trackIsDownloading
+                        ? downloadPercent !== null
+                          ? `Downloading ${Math.round(downloadPercent)}%`
+                          : "Downloading..."
+                        : trackIsDownloaded
+                          ? "Downloaded"
+                          : "Download"
+                    }
+                  >
+                    {trackIsDownloading ? (
+                      downloadPercent !== null ? (
+                        <DownloadProgressIcon
+                          size={33}
+                          progress={downloadPercent}
+                        />
+                      ) : (
+                        <LoaderCircle
+                          size={25}
+                          className="animate-spin"
+                        />
+                      )
+                    ) : trackIsDownloaded ? (
+                      <DownloadCompleteIcon size={28} />
+                    ) : (
+                      <DownloadIcon size={25} />
+                    )}
+                  </button>
+                )}
+              </div>
             </div>
 
-            
             {/* Buffered Progress */}
             <div className="mt-8">
               <div className="relative h-1.5 w-full">
-                {/* Background Track */}
                 <div className="absolute inset-0 rounded-full bg-white/15" />
 
-                {/* Buffer Bar */}
                 <div
                   className="absolute inset-y-0 left-0 rounded-full bg-white/40 transition-[width] duration-300"
                   style={{ width: `${bufferedProgress}%` }}
                 />
 
-                {/* Active Progress - Accent Color */}
                 <div
                   className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-150"
                   style={{
@@ -789,14 +869,12 @@ export default function MusicPlayer({
                   }}
                 />
 
-                {/* Loading Shimmer */}
                 {isLoading && (
                   <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-full">
                     <span className="buffer-shimmer absolute inset-y-0 w-1/3" />
                   </div>
                 )}
 
-                {/* Seek Input */}
                 <input
                   type="range"
                   min="0"
@@ -813,7 +891,6 @@ export default function MusicPlayer({
                 <span>{formatTime(duration)}</span>
               </div>
             </div>
-
 
             {/* Main Controls */}
             <div className="mt-5 flex items-center justify-between">
@@ -901,7 +978,6 @@ export default function MusicPlayer({
                   <Repeat size={21} />
                 )}
               </button>
-
             </div>
 
             {/* Extra Settings */}

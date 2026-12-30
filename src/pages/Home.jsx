@@ -12,14 +12,17 @@ import {
 
 import AddToPlaylistMenu from "../components/AddToPlaylistMenu";
 
+// Download Icons
+import DownloadIcon from "../components/download-icons/DownloadIcon";
+import DownloadProgressIcon from "../components/download-icons/DownloadProgressIcon";
+import DownloadCompleteIcon from "../components/download-icons/DownloadCompleteIcon";
+
 // Artist Skeleton
 function ArtistSkeleton() {
   return (
     <div className="flex w-24 shrink-0 animate-pulse flex-col items-center">
       <div className="mb-3 aspect-square w-24 rounded-full bg-white/[0.08]" />
-
       <div className="h-3 w-16 rounded bg-white/[0.08]" />
-
       <div className="mt-2 h-2 w-10 rounded bg-white/[0.05]" />
     </div>
   );
@@ -30,9 +33,7 @@ function TrackSkeleton() {
   return (
     <article className="animate-pulse rounded-2xl border border-white/[0.07] bg-white/[0.035] p-3">
       <div className="mb-4 aspect-square rounded-xl bg-white/[0.08]" />
-
       <div className="h-3 w-3/4 rounded bg-white/[0.08]" />
-
       <div className="mt-2 h-2.5 w-1/2 rounded bg-white/[0.05]" />
     </article>
   );
@@ -44,9 +45,7 @@ function FeaturedSkeleton() {
     <div className="absolute inset-0 animate-pulse bg-white/[0.06]">
       <div className="absolute bottom-5 left-5 right-5 space-y-3">
         <div className="h-2 w-32 rounded bg-white/20" />
-
         <div className="h-5 w-2/3 rounded bg-white/20" />
-
         <div className="h-3 w-1/3 rounded bg-white/10" />
       </div>
     </div>
@@ -57,6 +56,11 @@ export default function Home({
   tracks = [],
   artists = [],
   onPlay,
+  onDownload,
+  isDownloaded,
+  isDownloading,
+  getDownloadProgress,
+  isInstalled = false,
   playlists = [],
   onAddTrackToPlaylist,
   onCreatePlaylist,
@@ -101,6 +105,41 @@ export default function Home({
 
   const featuredTrack = slides[activeSlide];
 
+  // Download Icon Renderer
+  function renderDownloadIcon(track) {
+    const downloaded = isDownloaded?.(track.id);
+    const downloading = isDownloading?.(track.id);
+    const downloadProgress = getDownloadProgress?.(track.id);
+
+    const percent =
+      typeof downloadProgress?.percent === "number"
+        ? downloadProgress.percent
+        : null;
+
+    if (downloading) {
+      if (percent !== null) {
+        return (
+          <DownloadProgressIcon
+            size={36}
+            progress={percent}
+          />
+        );
+      }
+
+      return <DownloadIcon size={22} />;
+    }
+
+    if (downloaded) {
+      return (
+        <span className="text-emerald-400">
+          <DownloadCompleteIcon size={22} />
+        </span>
+      );
+    }
+
+    return <DownloadIcon size={22} />;
+  }
+
   // Artists that have tracks
   const visibleArtists = artists.filter((artist) =>
     tracks.some((track) =>
@@ -108,18 +147,11 @@ export default function Home({
     )
   );
 
-  // Additional storage tracks
-  const storageTracks = tracks.filter(
-    (track) =>
-      track.id?.toString().startsWith("storage-")
-  );
-
   return (
     <div className="space-y-10 pb-10">
 
       {/* Featured Collection */}
       <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#242424] via-[#151515] to-[#0b0b0b] p-6 md:p-9">
-
         <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/[0.04] blur-3xl" />
 
         <div className="relative z-10 grid items-center gap-8 md:grid-cols-2">
@@ -197,7 +229,6 @@ export default function Home({
               ) : (
                 <div className="flex h-full flex-col items-center justify-center text-zinc-500">
                   <Music2 size={48} />
-
                   <p className="mt-3 text-xs">
                     Your album artwork will appear here
                   </p>
@@ -267,7 +298,6 @@ export default function Home({
         </div>
 
         <div className="flex gap-6 overflow-x-auto pb-3">
-
           {visibleArtists.map((artist) => (
             <button
               key={artist.id}
@@ -328,58 +358,81 @@ export default function Home({
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
 
             {/* Existing Tracks */}
-            {tracks.map((track) => (
-              <article
-                key={track.id}
-                className="group rounded-2xl border border-white/[0.07] bg-white/[0.035] p-3 backdrop-blur-xl transition-colors duration-300 hover:border-white/20 hover:bg-white/[0.07]"
-              >
-                <div className="relative mb-4 aspect-square overflow-hidden rounded-xl bg-gradient-to-br from-[#303030] to-[#111111]">
+            {tracks.map((track) => {
+              const downloaded = isDownloaded?.(track.id);
+              const downloading = isDownloading?.(track.id);
 
-                  <div className="absolute right-2 top-2 z-10">
-                    <AddToPlaylistMenu
-                      track={track}
-                      playlists={playlists}
-                      onAddTrackToPlaylist={onAddTrackToPlaylist}
-                      onCreatePlaylist={onCreatePlaylist}
-                    />
-                  </div>
+              return (
+                <article
+                  key={track.id}
+                  className="group rounded-2xl border border-white/[0.07] bg-white/[0.035] p-3 backdrop-blur-xl transition-colors duration-300 hover:border-white/20 hover:bg-white/[0.07]"
+                >
+                  <div className="relative mb-4 aspect-square overflow-hidden rounded-xl bg-gradient-to-br from-[#303030] to-[#111111]">
 
-                  {track.cover ? (
-                    <img
-                      src={track.cover}
-                      alt={track.album || track.title}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center">
-                      <Music2
-                        size={42}
-                        className="text-zinc-500"
+                    <div className="absolute right-2 top-2 z-10 flex items-center gap-2">
+                      {isInstalled && (
+                        <button
+                          onClick={() => onDownload?.(track)}
+                          disabled={downloaded || downloading}
+                          title={
+                            downloaded
+                              ? "Already downloaded"
+                              : downloading
+                                ? "Downloading..."
+                                : "Download song"
+                          }
+                          aria-label={`Download ${track.title}`}
+                          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-black/70 text-white transition-colors hover:bg-black disabled:cursor-default disabled:opacity-70"
+                        >
+                          {renderDownloadIcon(track)}
+                        </button>
+                      )}
+
+                      <AddToPlaylistMenu
+                        track={track}
+                        playlists={playlists}
+                        onAddTrackToPlaylist={onAddTrackToPlaylist}
+                        onCreatePlaylist={onCreatePlaylist}
                       />
                     </div>
-                  )}
 
-                  <button
-                    onClick={() => onPlay(track)}
-                    className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white text-black opacity-100 transition-colors duration-200 hover:bg-zinc-300 md:opacity-0 md:group-hover:opacity-100"
-                    aria-label={`Play ${track.title}`}
+                    {track.cover ? (
+                      <img
+                        src={track.cover}
+                        alt={track.album || track.title}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center">
+                        <Music2
+                          size={42}
+                          className="text-zinc-500"
+                        />
+                      </div>
+                    )}
+
+                    <button
+                      onClick={() => onPlay(track)}
+                      className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white text-black opacity-100 transition-colors duration-200 hover:bg-zinc-300 md:opacity-0 md:group-hover:opacity-100"
+                      aria-label={`Play ${track.title}`}
+                    >
+                      <Play size={19} fill="currentColor" />
+                    </button>
+                  </div>
+
+                  <h3
+                    className="truncate text-sm font-semibold transition group-hover:text-[var(--accent-color)]"
+                    style={accentStyle}
                   >
-                    <Play size={19} fill="currentColor" />
-                  </button>
-                </div>
+                    {track.title}
+                  </h3>
 
-                <h3
-                  className="truncate text-sm font-semibold transition group-hover:text-[var(--accent-color)]"
-                  style={accentStyle}
-                >
-                  {track.title}
-                </h3>
-
-                <p className="mt-1 truncate text-xs text-zinc-500">
-                  {track.artist}
-                </p>
-              </article>
-            ))}
+                  <p className="mt-1 truncate text-xs text-zinc-500">
+                    {track.artist}
+                  </p>
+                </article>
+              );
+            })}
 
             {/* Loading Skeletons */}
             {isStorageLoading &&

@@ -23,7 +23,7 @@ import {
 // Application Information
 export const appInfo = {
   name: "Warsa Music",
-  version: "1.2.1",
+  version: "1.3.0",
   developer: "Warsa",
   description:
     "Your Personal Music Space. A personalized music streaming experience designed to make listening simple and enjoyable—completely ad-free.",
@@ -93,6 +93,43 @@ const features = [
 // Application Updates
 const updates = [
 
+    {
+    version: "1.3.0",
+    date: "31 December 2026",
+    time: "10:30 pm",
+    items: [
+      // Music Download System
+      "Integrated a dedicated music download system.",
+      "Added individual track downloading functionality.",
+      "Added real-time download progress indicators with percentage information.",
+      "Added visual indicators for downloading and completed downloads.",
+      "Improved download status synchronization across music pages.",
+
+      // Download Manager
+      "Added a dedicated Download Manager page.",
+      "Added downloaded music listings and storage information.",
+      "Added the ability to remove individual downloaded tracks.",
+      "Added the ability to remove all downloaded tracks.",
+      "Added Download All functionality for artist collections.",
+
+      // PWA Improvements
+      "Added installed PWA detection.",
+      "Restricted music download functionality to installed PWA users.",
+      "Displayed the PWA installation option for browser users.",
+      "Improved navigation visibility based on PWA installation status.",
+
+      // Library and Playlist Integration
+      "Integrated downloaded songs into the Library page.",
+      "Added the ability to add downloaded songs to personal playlists.",
+      "Improved downloaded music indicators in the Library.",
+      "Added consistent download icons across supported pages.",
+
+      // UI Improvements
+      "Improved download button consistency across the application.",
+      "Refined download progress and completion indicators.",
+      "Improved music management experience."
+    ],
+  },
   {
     version: "1.2.1",
     date: "30 December 2026",

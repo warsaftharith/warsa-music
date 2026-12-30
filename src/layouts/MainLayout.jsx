@@ -1,5 +1,9 @@
 
-import { Music2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  Music2,
+  Download,
+} from "lucide-react";
 
 // Components
 import Sidebar from "../components/Sidebar";
@@ -23,9 +27,46 @@ export default function MainLayout({
   onPrevious,
   isFavorite,
   onToggleFavorite,
+  onOpenDownloads,
+  downloadCount = 0,
+
+  // Music Download
+  onDownload,
+  isDownloaded,
+  isDownloading,
+  getDownloadProgress,
+
   theme = "dark",
 }) {
   const isLight = theme === "light";
+
+  // Detect Installed PWA
+  const [isInstalled, setIsInstalled] = useState(false);
+
+  useEffect(() => {
+    const checkInstalled = () => {
+      const installed =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      setIsInstalled(installed);
+    };
+
+    checkInstalled();
+
+    const mediaQuery = window.matchMedia(
+      "(display-mode: standalone)"
+    );
+
+    mediaQuery.addEventListener("change", checkInstalled);
+
+    window.addEventListener("appinstalled", checkInstalled);
+
+    return () => {
+      mediaQuery.removeEventListener("change", checkInstalled);
+      window.removeEventListener("appinstalled", checkInstalled);
+    };
+  }, []);
 
   return (
     <div
@@ -101,7 +142,7 @@ export default function MainLayout({
             </span>
           </div>
 
-          {/* Search and Install */}
+          {/* Search and Actions */}
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <div className="min-w-0 flex-1">
               <SearchBar
@@ -110,9 +151,39 @@ export default function MainLayout({
               />
             </div>
 
-            <div className="shrink-0">
-              <InstallPWA />
-            </div>
+            {/* Download Manager - Only Installed PWA */}
+            {isInstalled && (
+              <button
+                type="button"
+                onClick={onOpenDownloads}
+                aria-label="Download Manager"
+                title="Download Manager"
+                className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                  activePage === "downloads"
+                    ? isLight
+                      ? "border-black/20 bg-black/10 text-black"
+                      : "border-white/20 bg-white/10 text-white"
+                    : isLight
+                      ? "border-black/10 bg-black/[0.04] text-zinc-600 hover:bg-black/[0.08] hover:text-black"
+                      : "border-white/10 bg-white/[0.05] text-zinc-300 hover:bg-white/[0.1] hover:text-white"
+                }`}
+              >
+                <Download size={19} />
+
+                {downloadCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-white px-1 text-[9px] font-bold text-black">
+                    {downloadCount > 99 ? "99+" : downloadCount}
+                  </span>
+                )}
+              </button>
+            )}
+
+            {/* Install App - Only Browser */}
+            {!isInstalled && (
+              <div className="shrink-0">
+                <InstallPWA />
+              </div>
+            )}
           </div>
         </header>
 
@@ -127,6 +198,11 @@ export default function MainLayout({
         onPrevious={onPrevious}
         isFavorite={isFavorite}
         onToggleFavorite={onToggleFavorite}
+        isInstalled={isInstalled}
+        onDownload={isInstalled ? onDownload : undefined}
+        isDownloaded={isDownloaded}
+        isDownloading={isDownloading}
+        getDownloadProgress={getDownloadProgress}
       />
 
       {/* Mobile Navigation */}
