@@ -1007,147 +1007,144 @@ export default function App() {
               </p>
             </div>
 
-            {/* Create Playlist Form */}
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                handleCreatePlaylist();
-              }}
-            >
-              {/* Playlist Name Input */}
-              <div className="mb-5">
-                <label
-                  htmlFor="playlist-name"
-                  className="mb-2 block text-xs font-medium uppercase tracking-wider text-zinc-400"
-                >
-                  Playlist Name
-                </label>
+            
+              {/* Create Playlist Form */}
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  handleCreatePlaylist();
+                }}
+              >
+                {/* Playlist Cover Upload */}
+                <div className="mb-6">
+                  <div className="mb-3 flex items-center justify-between">
+                    <label className="block text-xs font-medium uppercase tracking-wider text-zinc-400">
+                      Playlist Cover
+                    </label>
 
-                <input
-                  id="playlist-name"
-                  type="text"
-                  value={newPlaylistName}
-                  onChange={(event) =>
-                    setNewPlaylistName(event.target.value)
-                  }
-                  placeholder="My awesome playlist..."
-                  maxLength={50}
-                  autoComplete="off"
-                  className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/30 focus:bg-white/[0.08]"
-                />
-
-                <p className="mt-2 text-right text-xs text-zinc-600">
-                  {newPlaylistName.length}/50
-                </p>
-              </div>
-
-              {/* Playlist Cover Upload */}
-              <div className="mb-6">
-                <div className="mb-3 flex items-center justify-between">
-                  <label className="block text-xs font-medium uppercase tracking-wider text-zinc-400">
-                    Playlist Cover
-                  </label>
-
-                  <span className="text-[10px] text-zinc-600">
-                    Optional
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  {/* Image Preview */}
-                  <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.05]">
-                    {newPlaylistPreview ? (
-                      <img
-                        src={newPlaylistPreview}
-                        alt="Playlist cover preview"
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex flex-col items-center gap-2 text-zinc-600">
-                        <Music2 size={30} />
-                        <span className="text-[9px]">
-                          No Cover
-                        </span>
-                      </div>
-                    )}
+                    <span className="text-[10px] text-zinc-600">
+                      Optional
+                    </span>
                   </div>
 
-                  {/* Upload Controls */}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-zinc-300">
-                      {newPlaylistImage
-                        ? newPlaylistImage.name
-                        : "Choose your cover"}
-                    </p>
-
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-600">
-                      JPG, PNG, WEBP
-                      <br />
-                      Maximum size 8 MB
-                    </p>
-
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          imageInputRef.current?.click()
-                        }
-                        className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.12] hover:text-white"
-                      >
-                        <ImagePlus size={15} />
-                        {newPlaylistImage
-                          ? "Change Image"
-                          : "Choose Image"}
-                      </button>
-
-                      {newPlaylistImage && (
-                        <button
-                          type="button"
-                          onClick={removePlaylistImage}
-                          className="inline-flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-400 transition hover:bg-red-500/20"
-                        >
-                          <Trash2 size={14} />
-                          Remove
-                        </button>
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                    {/* Image Preview */}
+                    <div className="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.05]">
+                      {newPlaylistPreview ? (
+                        <img
+                          src={newPlaylistPreview}
+                          alt="Playlist cover preview"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex flex-col items-center gap-2 text-zinc-600">
+                          <Music2 size={30} />
+                          <span className="text-[9px]">
+                            No Cover
+                          </span>
+                        </div>
                       )}
                     </div>
 
-                    <input
-                      ref={imageInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handlePlaylistImageChange}
-                      className="hidden"
-                    />
+                    {/* Upload Controls */}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-zinc-300">
+                        {newPlaylistImage
+                          ? newPlaylistImage.name
+                          : "Choose your cover"}
+                      </p>
+
+                      <p className="mt-1 text-xs leading-relaxed text-zinc-600">
+                        JPG, PNG, WEBP
+                        <br />
+                        Maximum size 8 MB
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => imageInputRef.current?.click()}
+                          className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.12] hover:text-white"
+                        >
+                          <ImagePlus size={15} />
+                          {newPlaylistImage ? "Change Image" : "Choose Image"}
+                        </button>
+
+                        {newPlaylistImage && (
+                          <button
+                            type="button"
+                            onClick={removePlaylistImage}
+                            className="inline-flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-400 transition hover:bg-red-500/20"
+                          >
+                            <Trash2 size={14} />
+                            Remove
+                          </button>
+                        )}
+                      </div>
+
+                      <input
+                        ref={imageInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handlePlaylistImageChange}
+                        className="hidden"
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Actions */}
-              <div className="flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={closeCreatePlaylist}
-                  disabled={isCreatingPlaylist}
-                  className="rounded-xl px-4 py-2.5 text-sm text-zinc-400 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-40"
-                >
-                  Cancel
-                </button>
+                {/* Playlist Name Input */}
+                <div className="mb-6">
+                  <label
+                    htmlFor="playlist-name"
+                    className="mb-2 block text-xs font-medium uppercase tracking-wider text-zinc-400"
+                  >
+                    Playlist Name
+                  </label>
 
-                <button
-                  type="submit"
-                  disabled={
-                    !newPlaylistName.trim() ||
-                    isCreatingPlaylist
-                  }
-                  className="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {isCreatingPlaylist
-                    ? "Creating..."
-                    : "Create Playlist"}
-                </button>
-              </div>
-            </form>
+                  <input
+                    id="playlist-name"
+                    type="text"
+                    value={newPlaylistName}
+                    onChange={(event) =>
+                      setNewPlaylistName(event.target.value)
+                    }
+                    placeholder="My awesome playlist..."
+                    maxLength={50}
+                    autoComplete="off"
+                    className="w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-white/30 focus:bg-white/[0.08]"
+                  />
+
+                  <p className="mt-2 text-right text-xs text-zinc-600 tabular-nums">
+                    {newPlaylistName.length}/50
+                  </p>
+                </div>
+
+                {/* Actions */}
+                <div className="flex justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={closeCreatePlaylist}
+                    disabled={isCreatingPlaylist}
+                    className="rounded-xl px-4 py-2.5 text-sm text-zinc-400 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-40"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={
+                      !newPlaylistName.trim() ||
+                      isCreatingPlaylist
+                    }
+                    className="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {isCreatingPlaylist
+                      ? "Creating..."
+                      : "Create Playlist"}
+                  </button>
+                </div>
+              </form>
           </div>
         </div>
       )}
