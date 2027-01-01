@@ -23,7 +23,7 @@ import {
 // Application Information
 export const appInfo = {
   name: "Warsa Music",
-  version: "1.3.0",
+  version: "1.3.1",
   developer: "Warsa",
   description:
     "Your Personal Music Space. A personalized music streaming experience designed to make listening simple and enjoyable—completely ad-free.",
@@ -93,6 +93,19 @@ const features = [
 // Application Updates
 const updates = [
 
+    {
+      version: "1.3.1",
+      date: "2 January 2027",
+      time: "07:00 pm",
+      items: [
+        // Bug Fixes
+        "Fixed playlist dropdown menus being clipped by music cards and grid containers.",
+        "Improved dropdown positioning across desktop and mobile viewports.",
+        "Added automatic dropdown placement to prevent menus from overflowing the screen.",
+        "Improved playlist list scrolling when multiple playlists are available.",
+        "Improved dropdown dismissal when clicking outside or scrolling the page.",
+      ],
+    },
     {
     version: "1.3.0",
     date: "31 December 2026",
@@ -323,7 +336,7 @@ export default function AboutModal({ onClose, accentStyle }) {
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-zinc-500">Last Updated</span>
                 <span className="text-right font-medium text-zinc-200">
-                  29 December 2026
+                  2 January 2027
                 </span>
               </div>
 
