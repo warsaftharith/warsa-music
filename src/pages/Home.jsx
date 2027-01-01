@@ -236,48 +236,74 @@ export default function Home({
               )}
             </div>
 
-            {/* Slider Controls */}
-            {slides.length > 1 && (
-              <div className="mt-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  {slides.map((slide, index) => (
+            
+              {/* Slider Controls */}
+              {slides.length > 1 && (
+                <div className="mt-4 flex w-full min-w-0 items-center justify-between gap-3">
+
+                  {/* Pagination Dots */}
+                  <div className="flex min-w-0 flex-1 items-center overflow-hidden">
+                    <div className="flex max-w-full items-center gap-2 overflow-hidden">
+                      {slides.map((slide, index) => {
+                        // Tampilkan maksimal 7 dots di sekitar posisi aktif
+                        const maxDots = 7;
+                        const start = Math.max(
+                          0,
+                          Math.min(
+                            activeSlide - Math.floor(maxDots / 2),
+                            slides.length - maxDots
+                          )
+                        );
+
+                        const end = Math.min(start + maxDots, slides.length);
+
+                        if (index < start || index >= end) return null;
+
+                        return (
+                          <button
+                            key={slide.id}
+                            onClick={() => setActiveSlide(index)}
+                            aria-label={`Go to slide ${index + 1}`}
+                            aria-current={activeSlide === index ? "true" : undefined}
+                            className={`h-1.5 shrink-0 rounded-full transition-all duration-300 ${
+                              activeSlide === index
+                                ? "w-7"
+                                : "w-1.5 bg-white/30 hover:bg-white/60"
+                            }`}
+                            style={
+                              activeSlide === index
+                                ? { backgroundColor: "var(--accent-color)" }
+                                : undefined
+                            }
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Navigation */}
+                  <div className="flex shrink-0 items-center gap-2">
                     <button
-                      key={slide.id}
-                      onClick={() => setActiveSlide(index)}
-                      aria-label={`Go to slide ${index + 1}`}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${
-                        activeSlide === index
-                          ? "w-7"
-                          : "w-1.5 bg-white/30 hover:bg-white/60"
-                      }`}
-                      style={
-                        activeSlide === index
-                          ? { backgroundColor: "var(--accent-color)" }
-                          : undefined
-                      }
-                    />
-                  ))}
-                </div>
+                      onClick={prevSlide}
+                      type="button"
+                      aria-label="Previous album"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white transition-colors hover:bg-white/15 active:bg-white/20"
+                    >
+                      <ChevronLeft size={20} />
+                    </button>
 
-                <div className="flex gap-2">
-                  <button
-                    onClick={prevSlide}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white transition hover:bg-white/15"
-                    aria-label="Previous album"
-                  >
-                    <ChevronLeft size={18} />
-                  </button>
-
-                  <button
-                    onClick={nextSlide}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white transition hover:bg-white/15"
-                    aria-label="Next album"
-                  >
-                    <ChevronRight size={18} />
-                  </button>
+                    <button
+                      onClick={nextSlide}
+                      type="button"
+                      aria-label="Next album"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white transition-colors hover:bg-white/15 active:bg-white/20"
+                    >
+                      <ChevronRight size={20} />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+
           </div>
         </div>
       </section>
