@@ -1,8 +1,18 @@
 # Warsa Music — Music Streaming Web App
 
-\<p align="center">   \<strong>Your Personal Music Space.\</strong>   \<br />   A modern, personal music streaming experience built with React. \</p>
+<p align="center">
+  <strong>Your Personal Music Space.</strong>
+  <br />
+  A modern, personal music streaming experience built with React.
+</p>
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white](https://img.shields.io/badge/React-19-61DAFB?logo=react\&logoColor=white)" alt="React" />   \<img src="[https://img.shields.io/badge/Vite-Build%20Tool-646CFF?logo=vite&logoColor=white](https://img.shields.io/badge/Vite-Build%20Tool-646CFF?logo=vite\&logoColor=white)" alt="Vite" />   \<img src="[https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4?logo=tailwindcss&logoColor=white](https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4?logo=tailwindcss\&logoColor=white)" alt="Tailwind CSS" />   \<img src="[https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?logo=javascript&logoColor=black](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?logo=javascript\&logoColor=black)" alt="JavaScript" />   \<img src="[https://img.shields.io/badge/Status-In%20Development-orange](https://img.shields.io/badge/Status-In%20Development-orange)" alt="Project Status" /> \</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white" alt="React" />
+  <img src="https://img.shields.io/badge/Vite-Build%20Tool-646CFF?logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript" />
+  <img src="https://img.shields.io/badge/Status-In%20Development-orange" alt="Project Status" />
+</p>
 
 ---
 
@@ -242,8 +252,8 @@ Fullstack Developer & UI/UX Designer
 
 ---
 
-\<p align="center">
-&#x20; Made with care by \<strong>Warsa\</strong>
-&#x20; \<br />
-&#x20; \<sub>Warsa Music — Your Personal Music Space.\</sub>
-\</p>
+<p align="center">
+  Made with care by <strong>Warsa</strong>
+  <br />
+  <sub>Warsa Music — Your Personal Music Space.</sub>
+</p>
